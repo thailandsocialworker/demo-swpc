@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บัตรสมาชิก</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><img src="logo.png" alt="ตราสภาฯ">สภาวิชาชีพฯ<br>พื้นที่สมาชิก</div>
+    <nav>
+      <a href="member-home.html">หน้าหลัก</a>
+      <a href="member-dashboard.html">ข้อมูลของฉัน</a>
+      <a href="member-apply.html" id="navApply">สมัครสมาชิก</a>
+      <a href="member-name-change.html" id="navNameChange">ขอเปลี่ยนชื่อ-นามสกุล</a>
+      <a href="member-type-change.html" id="navTypeChange">เปลี่ยนประเภทสมาชิก</a>
+      <a href="member-license.html" id="navLicense">ใบอนุญาตของฉัน</a>
+      <a href="member-exam-apply.html" id="navExamApply">สมัครสอบข้อเขียน/สัมภาษณ์</a>
+      <a href="member-card.html" id="navCard" class="active">บัตรสมาชิก</a>
+      <a href="member-certificate.html" id="navCertificate" style="display:none">ใบรับรองสมาชิกวิสามัญ</a>
+      <a href="member-welfare.html">สวัสดิการสมาชิก</a>
+      <a href="member-receipts.html">ใบเสร็จของฉัน</a>
+      <a href="pdpa-consent.html">ข้อมูลส่วนบุคคล (PDPA)</a>
+      <a href="#" onclick="changeMyPasswordFlow(); return false;">เปลี่ยนรหัสผ่าน</a>
+      <a href="#" onclick="Auth.clear(); location.href='index.html'; return false;">ออกจากระบบ</a>
+    </nav>
+    <div class="footer" id="who"></div>
+  </aside>
+
+  <main class="main">
+    <header><h1>บัตรสมาชิก</h1></header>
+
+    <div id="content"><p class="empty-state">กำลังโหลด...</p></div>
+  </main>
+</div>
+
+<script src="api.js"></script>
+<script>
+Auth.requireRole(['member'], 'index.html');
+document.getElementById('who').textContent = 'ผู้ใช้งาน: ' + Auth.getUsername();
+
+const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmtDate(iso) { return iso ? new Date(iso).toLocaleDateString('th-TH') : '-'; }
+
+function statusInfo(days) {
+  if (days === null) return { label: 'ไม่ทราบสถานะ', cls: 'card-status-gray' };
+  if (days < 0) return { label: 'หมดอายุ', cls: 'card-status-red' };
+  if (days <= 90) return { label: 'หมดอายุในอีก 90 วัน', cls: 'card-status-orange' };
+  if (days <= 180) return { label: 'หมดอายุในอีก 6 เดือน', cls: 'card-status-yellow' };
+  return { label: 'ยังไม่หมดอายุ', cls: 'card-status-green' };
+}
+
+function daysUntilClient(iso) {
+  if (!iso) return null;
+  return Math.floor((new Date(iso).getTime() - Date.now()) / (24 * 3600 * 1000));
+}
+
+let currentData = null;
+
+async function load() {
+  const el = document.getElementById('content');
+  try {
+    const data = await apiCall('getMyCard');
+    currentData = data;
+
+    if (data.isOrg) {
+      el.innerHTML = '<div class="panel"><p>สมาชิกวิสามัญ (องค์กร) ใช้ใบรับรองแทนบัตรสมาชิก — ไปที่หน้า <a href="member-certificate.html">ใบรับรองสมาชิกวิสามัญ</a></p></div>';
+      return;
+    }
+
+    if (data.isHonorary) {
+      renderHonoraryCard(data);
+      return;
+    }
+
+    const m = data.profile;
+    updateNavVisibility(m);
+    const days = daysUntilClient(m.membership_expire_date);
+    const st = statusInfo(days);
+    const isGold = m.member_type === 'สามัญ';
+    const cardThemeClass = isGold ? 'card-gold' : 'card-red';
+    const typeLabelTh = isGold ? 'สมาชิกสามัญสภาวิชาชีพสังคมสงเคราะห์' : 'สมาชิกสมทบสภาวิชาชีพสังคมสงเคราะห์';
+    const typeLabelEn = isGold ? 'Social Work Professions Council Member' : 'Social Work Professions Council Associate Member';
+    const verifyUrl = location.origin + location.pathname.replace('member-card.html', '') + 'verify-card.html?token=' + data.card.qr_token;
+
+    el.innerHTML = `
+      <div class="card-tabs">
+        <button class="tab-chip active" onclick="showSide('front')">หน้าบัตร</button>
+        <button class="tab-chip" onclick="showSide('back')">หลังบัตร</button>
+      </div>
+
+      <div class="member-card ${cardThemeClass}" id="cardFront">
+        <div class="card-top">
+          <img src="logo.png" class="card-logo">
+          <div class="card-title">
+            <div class="card-title-th">${typeLabelTh}</div>
+            <div class="card-title-en">${typeLabelEn}</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-photo">${m.photo_url ? `<img src="${toEmbeddableImageUrl(m.photo_url)}">` : '👤'}</div>
+          <div class="card-info">
+            <div class="card-name-th">${m.prefix_th || ''} ${m.first_name_th || ''} ${m.last_name_th || ''}</div>
+            <div class="card-name-en">${m.prefix_en || ''} ${m.first_name_en || ''} ${m.last_name_en || ''}</div>
+            <div class="card-row"><span>เลขประจำตัวประชาชน / ID Card Number</span><b>${m.national_id || '-'}</b></div>
+            <div class="card-dates-row">
+              <div><span>วันออกบัตร / Issue Date</span><b>${fmtDate(data.card.issued_at)}</b></div>
+              <div><span>วันหมดอายุ / Expiry Date</span><b>${fmtDate(m.membership_expire_date)}</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-bottom">
+          <div class="card-no-box">
+            <div class="card-no-label">เลขที่สมาชิก<br><b>${m.member_no || '-'}</b><br>Membership No.</div>
+          </div>
+          <div class="card-signature">
+            ${data.signatory.signature_url ? `<img class="sig-image" src="${toEmbeddableImageUrl(data.signatory.signature_url)}">` : '<div class="sig-line"></div>'}
+            <div class="sig-name">(${data.signatory.name})</div>
+            <div class="sig-position">${data.signatory.position}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="member-card ${cardThemeClass}" id="cardBack" style="display:none">
+        <div class="card-back-layout">
+          <div class="card-back-text">
+            <p><b>ที่อยู่</b></p>
+            <p style="font-size:11px">สภาวิชาชีพสังคมสงเคราะห์<br>เลขที่ 255 ตึกกรมกิจการสตรีและสถาบันครอบครัว ชั้น 1<br>ถนนราชวิถี แขวงทุ่งพญาไท เขตราชเทวี กรุงเทพมหานคร 10400</p>
+            <p style="font-size:11px">Address<br>Social Work Professions Council<br>255 Ratchawithi Rd., Ratchathewi, Bangkok 10400 Thailand</p>
+            <p style="font-size:11px">Tel. 02 050 9427, 098 380 1351<br>Email: thaisocialworkcouncil@gmail.com</p>
+          </div>
+          <div class="card-back-qr">
+            <div id="qrcodeBack" class="card-qr"></div>
+            <p style="font-size:10px; text-align:center">สแกนเพื่อตรวจสอบ<br>ความถูกต้อง</p>
+          </div>
+        </div>
+        <p class="card-back-footer">บัตรนี้เป็นกรรมสิทธิ์ของสภาวิชาชีพสังคมสงเคราะห์</p>
+      </div>
+
+      <div class="card-alert">โปรดต่ออายุบัตรสมาชิกล่วงหน้า 90 วัน ก่อนบัตรหมดอายุ</div>
+
+      <div class="card-status-bar ${st.cls}">${st.label}${days !== null && days >= 0 ? ' (' + days + ' วัน)' : ''}</div>
+
+      <div class="card-summary-bar">
+        <div><span>เลขสมาชิก</span><b>${m.member_no || '-'}</b></div>
+        <div><span>วันออกบัตร</span><b>${fmtDate(data.card.issued_at)}</b></div>
+        <div><span>วันหมดอายุ</span><b>${fmtDate(m.membership_expire_date)}</b></div>
+      </div>
+
+      <div class="panel">
+        <button class="btn small secondary" onclick="downloadCard()">ดาวน์โหลดบัตรเป็นรูปภาพ</button>
+      </div>
+
+      <div class="panel">
+        <h2>ประวัติการชำระเงิน (ต่ออายุ)</h2>
+        <div id="paymentHistory"></div>
+      </div>
+
+      <div class="panel" id="renewalPanel"></div>
+    `;
+
+    renderQr(verifyUrl);
+    renderPaymentHistory(data);
+    loadRenewalPanel();
+  } catch (err) {
+    if (String(err.message).includes('ยังไม่ผูกกับข้อมูลสมาชิก')) {
+      el.innerHTML = `<div class="panel"><p class="empty-state">เมนูนี้ใช้ได้เมื่อใบสมัครของท่านได้รับอนุมัติและชำระเงินแล้วเท่านั้น</p>
+        <a class="btn" style="width:auto; display:inline-block" href="member-apply.html">ไปที่หน้าสมัครสมาชิก</a></div>`;
+    } else {
+      el.innerHTML = '<div class="panel"><p class="empty-state">โหลดข้อมูลบัตรสมาชิกไม่สำเร็จ: ' + err.message + '</p></div>';
+    }
+  }
+}
+
+
+// บัตรสมาชิกกิตติมศักดิ์ — ธีมสีน้ำเงินกรมท่า ไม่มีเลขบัตรประชาชน/ต่ออายุ แสดงเลขทะเบียนกิตติมศักดิ์และคุณสมบัติ
+function renderHonoraryCard(data) {
+  const el = document.getElementById('content');
+  const m = data.profile;
+  updateNavVisibility(m);
+  const active = m.status === 'ดำรงสถานะ';
+  const verifyUrl = location.origin + location.pathname.replace('member-card.html', '') + 'verify-card.html?token=' + data.card.qr_token;
+  const nameTh = [m.prefix_th, m.first_name_th, m.last_name_th].filter(Boolean).join(' ');
+  const nameEn = [m.first_name_en, m.last_name_en].filter(Boolean).join(' ');
+  const expiry = m.term_end ? fmtDate(m.term_end) : 'ไม่มีกำหนด';
+  el.innerHTML = `
+    <div class="card-tabs">
+      <button class="tab-chip active" onclick="showSide('front')">หน้าบัตร</button>
+      <button class="tab-chip" onclick="showSide('back')">หลังบัตร</button>
+    </div>
+    <div class="member-card card-honor" id="cardFront">
+      <div class="card-top">
+        <img src="logo.png" class="card-logo">
+        <div class="card-title">
+          <div class="card-title-th">สมาชิกกิตติมศักดิ์สภาวิชาชีพสังคมสงเคราะห์</div>
+          <div class="card-title-en">Social Work Professions Council Honorary Member</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-photo">${m.photo_url ? `<img src="${toEmbeddableImageUrl(m.photo_url)}">` : '👤'}</div>
+        <div class="card-info">
+          <div class="card-name-th">${esc(nameTh)}</div>
+          <div class="card-name-en">${esc(nameEn)}</div>
+          <div class="card-row"><span>คุณสมบัติ / Qualification</span><b style="font-size:10.5px; line-height:1.25; display:block; margin-bottom:6px">${esc(m.qualification_type || "-")}</b></div>
+          <div class="card-dates-row">
+            <div><span>วันออกบัตร / Issue Date</span><b>${fmtDate(data.card.issued_at)}</b></div>
+            <div><span>วันหมดอายุ / Expiry Date</span><b>${expiry}</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-bottom">
+        <div class="card-no-box">
+          <div class="card-no-label">เลขทะเบียน<br><b>${esc(m.honorary_no || '-')}</b><br>Honorary No.</div>
+        </div>
+        <div class="card-signature">
+          ${data.signatory.signature_url ? `<img class="sig-image" src="${toEmbeddableImageUrl(data.signatory.signature_url)}">` : '<div class="sig-line"></div>'}
+          <div class="sig-name">(${esc(data.signatory.name)})</div>
+          <div class="sig-position">${esc(data.signatory.position)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="member-card card-honor" id="cardBack" style="display:none">
+      <div class="card-back-layout">
+        <div class="card-back-text">
+          <p><b>ที่อยู่</b></p>
+          <p style="font-size:11px">สภาวิชาชีพสังคมสงเคราะห์<br>เลขที่ 255 ตึกกรมกิจการสตรีและสถาบันครอบครัว ชั้น 1<br>ถนนราชวิถี แขวงทุ่งพญาไท เขตราชเทวี กรุงเทพมหานคร 10400</p>
+          <p style="font-size:11px">Address<br>Social Work Professions Council<br>255 Ratchawithi Rd., Ratchathewi, Bangkok 10400 Thailand</p>
+          <p style="font-size:11px">Tel. 02 050 9427, 098 380 1351<br>Email: thaisocialworkcouncil@gmail.com</p>
+        </div>
+        <div class="card-back-qr">
+          <div id="qrcodeBack" class="card-qr"></div>
+          <p style="font-size:10px; text-align:center">สแกนเพื่อตรวจสอบ<br>ความถูกต้อง</p>
+        </div>
+      </div>
+      <p class="card-back-footer">บัตรนี้เป็นกรรมสิทธิ์ของสภาวิชาชีพสังคมสงเคราะห์</p>
+    </div>
+
+    <div class="card-status-bar ${active ? 'card-status-green' : 'card-status-gray'}">${active ? 'ดำรงสถานะสมาชิกกิตติมศักดิ์' : 'สิ้นสุดสถานะ'}</div>
+    <div class="card-summary-bar">
+      <div><span>เลขทะเบียน</span><b>${esc(m.honorary_no || '-')}</b></div>
+      <div><span>วันออกบัตร</span><b>${fmtDate(data.card.issued_at)}</b></div>
+      <div><span>วันหมดอายุ</span><b>${expiry}</b></div>
+    </div>
+    <div class="panel">
+      <button class="btn small secondary" onclick="downloadCard()">ดาวน์โหลดบัตรเป็นรูปภาพ</button>
+      <p style="color:var(--muted); font-size:13px; margin-top:10px">สมาชิกกิตติมศักดิ์ไม่มีค่าบำรุงสมาชิก จึงไม่มีการต่ออายุบัตร</p>
+    </div>`;
+  renderQr(verifyUrl);
+}
+
+function renderQr(url) {
+  const box = document.getElementById('qrcodeBack');
+  if (box && window.QRCode) {
+    box.innerHTML = '';
+    new QRCode(box, { text: url, width: 110, height: 110 });
+  }
+}
+
+function showSide(side) {
+  document.getElementById('cardFront').style.display = side === 'front' ? 'block' : 'none';
+  document.getElementById('cardBack').style.display = side === 'back' ? 'block' : 'none';
+  document.querySelectorAll('.card-tabs .tab-chip').forEach((b, i) => b.classList.toggle('active', (side === 'front' && i === 0) || (side === 'back' && i === 1)));
+}
+
+function renderPaymentHistory(data) {
+  const box = document.getElementById('paymentHistory');
+  if (!data.renewalApplications.length) {
+    box.innerHTML = '<p class="empty-state">ไม่มีประวัติการชำระเงิน</p>';
+    return;
+  }
+  box.innerHTML = data.renewalApplications.map(a => {
+    const pm = data.payments.find(p => p.ref_id === a.application_id);
+    const receiptUrl = pm && pm.slip_url ? pm.slip_url : null;
+    return `
+      <div class="app-status-card">
+        <div>
+          <b>ต่ออายุสมาชิก</b> — ${fmtDate(a.submitted_at)}<br>
+          <span style="color:var(--muted); font-size:13px">เลขที่คำขอ ${a.application_id}</span>
+        </div>
+        <span class="badge ${a.status === 'ต่ออายุสำเร็จ' ? 'ok' : 'pending'}">${a.status}</span>
+        ${receiptUrl ? `<a class="btn small secondary" style="width:auto" href="${receiptUrl}" target="_blank">ดูใบเสร็จ</a>` : ''}
+      </div>`;
+  }).join('');
+}
+
+async function loadRenewalPanel() {
+  const panel = document.getElementById('renewalPanel');
+  const pendingPayment = currentData.renewalApplications.find(a => a.status === 'รอชำระเงิน');
+
+  if (pendingPayment) {
+    const pm = currentData.payments.find(p => p.ref_id === pendingPayment.application_id);
+    panel.innerHTML = `
+      <h2>ต่ออายุสมาชิก</h2>
+      <div class="pay-box">
+        <p>ค่าธรรมเนียม: <b>${pendingPayment.fee_amount} บาท</b> — โอนเข้าบัญชี 021-0-15582-5 ธนาคารกรุงไทย ชื่อบัญชี "สภาวิชาชีพสังคมสงเคราะห์" หรือชำระผ่านช่องทางอื่นด้านล่าง แล้วแนบสลิป/หลักฐานการชำระเงิน</p>
+        <label>ช่องทางการชำระเงิน</label>
+        <select id="renewChannel" onchange="onRenewChannelChange(${pendingPayment.fee_amount})">
+          ${PAYMENT_CHANNELS_CLIENT.map(c => `<option value="${c}">${c}</option>`).join('')}
+        </select>
+        <div id="renewQrBox" style="display:none; text-align:center; margin:10px 0">
+          <div id="renewQr"></div>
+          <p style="color:var(--muted); font-size:12px">สแกนด้วยแอปธนาคารเพื่อชำระเงิน ${pendingPayment.fee_amount} บาท แล้วแนบสลิปยืนยันด้านล่าง</p>
+        </div>
+        <input type="file" id="renewSlip" accept=".pdf,.jpg,.jpeg,.png">
+        <button type="button" class="btn small" onclick="submitRenewalSlip('${pendingPayment.application_id}')">แนบสลิป/หลักฐานการชำระเงิน</button>
+      </div>
+    `;
+    return;
+  }
+
+  try {
+    const check = await apiCall('getMembershipRenewalEligibility');
+    if (check.eligible) {
+      panel.innerHTML = `
+        <h2>ต่ออายุสมาชิก</h2>
+        <p style="color:var(--muted); font-size:13px">${check.isExpired ? 'บัตรของท่านหมดอายุแล้ว' : 'เหลืออีก ' + check.daysUntilExpire + ' วันก่อนบัตรหมดอายุ'} — กดต่ออายุแล้วชำระเงินได้ทันที</p>
+        <label>เลือกระยะเวลาที่ต้องการต่ออายุ</label>
+        <select id="renew_duration" onchange="updateRenewFeeHint()"></select>
+        <p id="renew_feeHint" style="color:var(--muted); font-size:13px; margin-top:4px"></p>
+        <button class="btn" style="width:auto; margin-top:8px" onclick="submitRenewal()">ต่ออายุสมาชิก</button>
+      `;
+      populateRenewDuration();
+    } else {
+      panel.innerHTML = `<h2>ต่ออายุสมาชิก</h2>
+        <button class="btn" style="width:auto" disabled title="${check.reason}">ต่ออายุสมาชิก</button>
+        <p style="color:var(--muted); font-size:13px; margin-top:8px">${check.reason}</p>`;
+    }
+  } catch (err) {
+    panel.innerHTML = '<p class="empty-state">โหลดข้อมูลปุ่มต่ออายุไม่สำเร็จ: ' + err.message + '</p>';
+  }
+}
+
+const MEMBERSHIP_FEE_TABLE_CLIENT = {
+  'สามัญ': { '1': 200, '5': 1000, 'lifetime': 2000 },
+  'สมทบ': { '1': 100, '5': 500 }
+};
+const LIFETIME_MIN_AGE_CLIENT = 65;
+
+function populateRenewDuration() {
+  const m = currentData.profile;
+  const type = m.member_type;
+  let age = null;
+  if (m.dob) {
+    const d = new Date(m.dob), now = new Date();
+    age = now.getFullYear() - d.getFullYear();
+    const mo = now.getMonth() - d.getMonth();
+    if (mo < 0 || (mo === 0 && now.getDate() < d.getDate())) age--;
+  }
+  const table = MEMBERSHIP_FEE_TABLE_CLIENT[type] || MEMBERSHIP_FEE_TABLE_CLIENT['สามัญ'];
+  const opts = ['1', '5'];
+  if (type === 'สามัญ' && age !== null && age >= LIFETIME_MIN_AGE_CLIENT) opts.push('lifetime');
+  const labels = { '1': '1 ปี', '5': '5 ปี', 'lifetime': 'ตลอดชีพ (อายุ ' + LIFETIME_MIN_AGE_CLIENT + ' ปีขึ้นไป)' };
+  document.getElementById('renew_duration').innerHTML = opts.map(d => `<option value="${d}">${labels[d]} — ${table[d].toLocaleString()} บาท</option>`).join('');
+  updateRenewFeeHint();
+}
+
+function updateRenewFeeHint() {
+  const m = currentData.profile;
+  const table = MEMBERSHIP_FEE_TABLE_CLIENT[m.member_type] || MEMBERSHIP_FEE_TABLE_CLIENT['สามัญ'];
+  const duration = document.getElementById('renew_duration').value;
+  document.getElementById('renew_feeHint').textContent = 'ค่าธรรมเนียม ' + (table[duration] || 0).toLocaleString() + ' บาท';
+}
+
+const PAYMENT_CHANNELS_CLIENT = ['โอนเงินผ่านธนาคาร (ตรวจสอบสลิปด้วยมือ)', 'พร้อมเพย์ (QR PromptPay)', 'บัตรเครดิต/เดบิต', 'Mobile Banking', 'เคาน์เตอร์เซอร์วิส/Bill Payment'];
+
+async function onRenewChannelChange(amount) {
+  const channel = document.getElementById('renewChannel').value;
+  const qrBox = document.getElementById('renewQrBox');
+  if (channel !== 'พร้อมเพย์ (QR PromptPay)') { qrBox.style.display = 'none'; return; }
+  try {
+    const cfg = await apiCall('getPromptPayConfig');
+    qrBox.style.display = 'block';
+    if (!cfg.promptPayId) {
+      document.getElementById('renewQr').innerHTML = '<p style="color:var(--muted); font-size:13px">ยังไม่ได้ตั้งค่าเลขพร้อมเพย์ของสภาฯ ในระบบ กรุณาโอนเข้าบัญชีธนาคารแทน</p>';
+      return;
+    }
+    renderPromptPayQr('renewQr', cfg.promptPayId, amount);
+  } catch (err) {
+    qrBox.style.display = 'block';
+    document.getElementById('renewQr').innerHTML = '<p style="color:var(--warn); font-size:13px">สร้าง QR ไม่สำเร็จ: ' + err.message + '</p>';
+  }
+}
+
+async function submitRenewalSlip(applicationId) {
+  const input = document.getElementById('renewSlip');
+  if (!input.files[0]) { showToast('กรุณาเลือกไฟล์สลิปก่อน', 'info'); return; }
+  const channelSel = document.getElementById('renewChannel');
+  const channel = channelSel ? channelSel.value : 'โอนเงินผ่านธนาคาร (ตรวจสอบสลิปด้วยมือ)';
+  try {
+    const uploaded = await uploadDocument(input.files[0], 'สลิปการโอนเงิน');
+    await apiCall('submitPaymentSlip', { application_id: applicationId, slip_url: uploaded.url, method: 'โอนเงิน', channel });
+    showToast('แนบสลิปสำเร็จ กรุณารอเจ้าหน้าที่ตรวจสอบ', 'success');    load();
+  } catch (err) {
+    showToast('แนบสลิปไม่สำเร็จ: ' + err.message, 'error');  }
+}
+
+async function submitRenewal() {
+  try {
+    const duration = document.getElementById('renew_duration').value;
+    const res = await apiCall('submitMembershipRenewal', { duration });
+    showToast('ยื่นต่ออายุสำเร็จ เลขที่คำขอ ' + res.application_id + ' กรุณาแนบสลิปการโอนเงินที่จะปรากฏด้านล่างนี้', 'success');    load();
+  } catch (err) {
+    showToast('ดำเนินการไม่สำเร็จ: ' + err.message, 'error');  }
+}
+
+function downloadCard() {
+  const target = document.getElementById('cardFront').style.display !== 'none' ? 'cardFront' : 'cardBack';
+  html2canvas(document.getElementById(target), { scale: 2 }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'บัตรสมาชิก.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+load();
+applyMemberNavVisibility();
+</script>
+</body>
+</html>

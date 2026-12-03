@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>การชำระเงิน — ระบบแอดมิน</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><img src="logo.png" alt="ตราสภาฯ">สภาวิชาชีพฯ<br>ระบบแอดมิน</div>
+    <nav>
+      <a href="admin-dashboard.html">แดชบอร์ด</a>
+
+      <div class="nav-group-label">สมาชิก</div>
+      <div class="nav-group">
+        <a href="admin-members.html">ข้อมูลสมาชิก</a>
+        <a href="admin-honorary.html">สมาชิกกิตติมศักดิ์</a>
+        <a href="admin-name-change.html">คำขอเปลี่ยนชื่อ-นามสกุล</a>
+        <a href="admin-type-change.html">เปลี่ยนประเภทสมาชิก</a>
+        <a href="admin-applications.html">คำขอสมัครสมาชิก</a>
+      </div>
+
+      <div class="nav-group-label">ใบอนุญาต</div>
+      <div class="nav-group">
+        <a href="admin-license-applications.html">คำขอใบอนุญาต</a>
+        <a href="admin-license-tools.html">เครื่องมือใบอนุญาต (กลุ่ม)</a>
+        <a href="admin-licenses.html">ข้อมูลใบอนุญาต</a>
+        <a href="admin-license-sanctions.html">พักใช้/เพิกถอนใบอนุญาต</a>
+      </div>
+
+      <div class="nav-group-label">สอบ</div>
+      <div class="nav-group">
+        <a href="admin-exam-rounds.html">จัดการรอบสอบ</a>
+        <a href="admin-exam-applications.html">คำขอสมัครสอบ</a>
+        <a href="admin-exam-results.html">นำเข้า/ดูผลสอบ</a>
+        <a href="admin-interviews.html">จัดการสอบสัมภาษณ์</a>
+      </div>
+
+      <div class="nav-group-label">การเงิน</div>
+      <div class="nav-group">
+        <a href="admin-payments.html" class="active">การชำระเงิน</a>
+        <a href="admin-refunds.html">คืนเงิน</a>
+        <a href="admin-reconciliation.html">กระทบยอดรายรับ</a>
+      </div>
+
+      <div class="nav-group-label">สวัสดิการและรายงาน</div>
+      <div class="nav-group">
+        <a href="admin-welfare.html">สวัสดิการสมาชิก</a>
+        <a href="admin-reports.html">รายงาน</a>
+      </div>
+
+      <div class="nav-group-label">ระบบ</div>
+      <div class="nav-group">
+        <a href="admin-users.html">ผู้ใช้งานระบบ</a>
+        <a href="admin-audit-log.html">ประวัติการใช้งาน</a>
+        <a href="admin-pdpa.html">PDPA: ความยินยอม/คำขอ</a>
+        <a href="admin-council-officers.html">นายกสภาฯ/เลขาธิการฯ</a>
+        <a href="admin-notifications.html">ประวัติการแจ้งเตือน</a>
+      </div>
+<a href="#" onclick="changeMyPasswordFlow(); return false;">เปลี่ยนรหัสผ่าน</a>
+      <a href="#" onclick="Auth.clear(); location.href='admin-login.html'; return false;">ออกจากระบบ</a>
+    </nav>
+    <div class="footer" id="who"></div>
+  </aside>
+
+  <main class="main">
+    <header><h1>การชำระเงิน</h1></header>
+
+    <div class="panel">
+      <h2>ตรวจสอบการชำระเงินต่ออายุสมาชิก (บัตรสมาชิก)</h2>
+      <p style="color:var(--muted); font-size:13px">คำขอสมัคร/เปลี่ยนประเภท/ใบอนุญาต มีหน้าตรวจสอบการชำระเงินของตัวเองแยกไว้แล้ว (เมนู "คำขอสมัครสมาชิก" / "เปลี่ยนประเภทสมาชิก" / "คำขอใบอนุญาต") — ตารางนี้เฉพาะการต่ออายุสมาชิกภาพที่กดจากหน้า "บัตรสมาชิก" เท่านั้น</p>
+      <table>
+        <thead><tr><th>เลขที่คำขอ</th><th>ชื่อสมาชิก</th><th>จำนวนเงิน</th><th>สลิป</th><th></th></tr></thead>
+        <tbody id="rows"><tr><td colspan="5" class="empty-state">กำลังโหลด...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>รายการชำระเงินทั้งหมด (ทุกประเภท) — Transaction Log</h2>
+      <div class="list-toolbar">
+        <select id="f_status" onchange="renderAll()">
+          <option value="">สถานะทั้งหมด</option>
+          <option value="รอชำระ">รอชำระ</option>
+          <option value="รอตรวจสอบ">รอตรวจสอบ</option>
+          <option value="ชำระแล้ว">ชำระแล้ว</option>
+          <option value="ปฏิเสธ">ปฏิเสธ</option>
+          <option value="คืนเงินแล้ว">คืนเงินแล้ว</option>
+        </select>
+      </div>
+      <p class="count-line" id="countLine">ทั้งหมด 0 รายการ</p>
+      <table>
+        <thead><tr><th>เลขที่รายการ</th><th>อ้างอิง</th><th>จำนวนเงิน</th><th>ช่องทาง</th><th>เลขอ้างอิง Gateway</th><th>เลขที่ใบเสร็จ</th><th>สถานะ</th><th>วันที่ชำระ</th><th></th></tr></thead>
+        <tbody id="allRows"><tr><td colspan="9" class="empty-state">กำลังโหลด...</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script src="api.js"></script>
+<script>
+Auth.requireRole(["admin_super", "admin_staff"], "admin-login.html");
+document.getElementById('who').textContent = 'ผู้ใช้งาน: ' + Auth.getUsername();
+
+let allPayments = [];
+
+async function loadRenewalQueue() {
+  const tbody = document.getElementById('rows');
+  try {
+    const payments = await apiCall('listMembershipRenewalPayments');
+    if (!payments.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-state">ไม่มีรายการรอตรวจสอบ</td></tr>';
+      return;
+    }
+    tbody.innerHTML = payments.map(pm => `
+      <tr>
+        <td>${pm.ref_id}</td>
+        <td>${pm.member_id}</td>
+        <td>${pm.amount} บาท</td>
+        <td>${pm.slip_url ? `<a href="${pm.slip_url}" target="_blank">ดูสลิป</a>` : '-'}</td>
+        <td>
+          <button class="btn small" onclick="verifyRenewal('${pm.payment_id}','approve')">ยืนยันชำระเงิน</button>
+          <button class="btn small secondary" onclick="verifyRenewal('${pm.payment_id}','reject')">ปฏิเสธ</button>
+        </td>
+      </tr>`).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-state">โหลดข้อมูลไม่สำเร็จ: ${err.message}</td></tr>`;
+  }
+}
+
+async function verifyRenewal(paymentId, decision) {
+  if (decision === 'approve' && !(await showConfirm('ยืนยันว่าตรวจสอบสลิปถูกต้อง และต้องการต่ออายุสมาชิกภาพทันที?'))) return;
+  try {
+    await apiCall('verifyMembershipRenewalPayment', { payment_id: paymentId, decision });
+    if (decision === 'approve') showToast('ต่ออายุสมาชิกภาพสำเร็จ', 'success');    loadAll();
+  } catch (err) {
+    showToast('ดำเนินการไม่สำเร็จ: ' + err.message, 'error');  }
+}
+
+function renderAll() {
+  const status = document.getElementById('f_status').value;
+  const rows = allPayments.filter(p => !status || p.status === status);
+  document.getElementById('countLine').textContent = 'ทั้งหมด ' + rows.length + ' รายการ';
+  const tbody = document.getElementById('allRows');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state">ไม่พบข้อมูล</td></tr>';
+    return;
+  }
+  const statusClass = s => s === 'ชำระแล้ว' ? 'ok' : (s === 'รอตรวจสอบ' ? 'pending' : (s === 'ปฏิเสธ' || s === 'คืนเงินแล้ว' ? 'warn' : 'pending'));
+  tbody.innerHTML = rows.map(p => `
+    <tr>
+      <td>${p.payment_id}</td>
+      <td>${p.ref_type} — ${p.ref_id}</td>
+      <td>${p.amount} บาท</td>
+      <td>${p.channel || p.method || '-'}</td>
+      <td>${p.gateway_ref || '-'}</td>
+      <td>${p.receipt_no || '-'}</td>
+      <td><span class="badge ${statusClass(p.status)}">${p.status}</span></td>
+      <td>${p.paid_at ? new Date(p.paid_at).toLocaleDateString('th-TH') : '-'}</td>
+      <td>
+        ${p.status === 'ชำระแล้ว' ? `
+          ${p.receipt_url ? `<a class="btn small secondary" style="width:auto" href="${p.receipt_url}" target="_blank">ดูใบเสร็จ</a>` : ''}
+          <button class="btn small secondary" onclick="reissueReceipt('${p.payment_id}')">ออกใบเสร็จใหม่</button>
+          <button class="btn small secondary" onclick="requestRefund('${p.payment_id}')">ขอคืนเงิน</button>
+        ` : ''}
+      </td>
+    </tr>`).join('');
+}
+
+async function reissueReceipt(paymentId) {
+  try {
+    const res = await apiCall('generateReceipt', { payment_id: paymentId });
+    window.open(res.receipt_url, '_blank');
+    loadAllPayments();
+  } catch (err) {
+    showToast('ออกใบเสร็จไม่สำเร็จ: ' + err.message, 'error');  }
+}
+
+async function requestRefund(paymentId) {
+  const reason = (await showPrompt('ระบุเหตุผลการขอคืนเงิน (เช่น ชำระเงินซ้ำซ้อน, คำขอถูกปฏิเสธหลังชำระเงิน):'));
+  if (!reason) return;
+  try {
+    const res = await apiCall('submitRefundRequest', { payment_id: paymentId, reason });
+    showToast('ยื่นคำขอคืนเงินสำเร็จ เลขที่คำขอ ' + res.refund_id + ' — ไปที่เมนู "คืนเงิน" เพื่อตรวจสอบ/อนุมัติ', 'success');  } catch (err) {
+    showToast('ยื่นคำขอไม่สำเร็จ: ' + err.message, 'error');  }
+}
+
+async function loadAllPayments() {
+  try {
+    allPayments = await apiCall('listPayments');
+    renderAll();
+  } catch (err) {
+    document.getElementById('allRows').innerHTML = `<tr><td colspan="9" class="empty-state">โหลดข้อมูลไม่สำเร็จ: ${err.message}</td></tr>`;
+  }
+}
+
+async function loadAll() {
+  await loadRenewalQueue();
+  await loadAllPayments();
+}
+loadAll();
+</script>
+</body>
+</html>

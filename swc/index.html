@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เข้าสู่ระบบสมาชิก — สภาวิชาชีพสังคมสงเคราะห์</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="auth-shell">
+  <div class="auth-side">
+    <div class="mark"><img src="logo.png" alt="ตราสภาวิชาชีพสังคมสงเคราะห์" class="logo-mark"> สภาวิชาชีพสังคมสงเคราะห์</div>
+    <h1>แพลตฟอร์มบริการสมาชิกแบบเบ็ดเสร็จ สภาวิชาชีพสังคมสงเคราะห์</h1>
+    <div class="modules">
+      ข้อมูลสมาชิก · สมัครสมาชิก · ทะเบียน · ใบอนุญาต · บัตรสมาชิก · สวัสดิการ · รายงาน
+      <div id="publicStatsWidget" class="public-stats-widget"></div>
+    </div>
+  </div>
+
+  <div class="auth-main">
+    <div class="auth-card">
+      <p class="portal-tag">พื้นที่สำหรับสมาชิกและบุคคลทั่วไป</p>
+      <div class="tabs">
+        <button id="tab-login" class="active" onclick="showTab('login')">เข้าสู่ระบบ</button>
+        <button id="tab-register" onclick="showTab('register')">สมัครใช้งานบัญชี</button>
+      </div>
+
+      <div id="error" class="error-box"></div>
+
+      <!-- LOGIN -->
+      <form id="form-login" onsubmit="return doLogin(event)">
+        <h2>เข้าสู่ระบบ</h2>
+        <p class="sub">สำหรับสมาชิกสภาวิชาชีพฯ</p>
+        <label for="l-username">ชื่อผู้ใช้งาน</label>
+        <input type="text" id="l-username" required>
+        <label for="l-password">รหัสผ่าน</label>
+        <input type="password" id="l-password" required>
+        <button class="btn" type="submit">เข้าสู่ระบบ</button>
+
+        <div class="or-divider"><span>หรือ</span></div>
+        <button type="button" class="btn thaid-btn" onclick="loginWithThaid()">
+          <img src="logo.png" style="display:none">เข้าสู่ระบบด้วย ThaID
+        </button>
+      </form>
+
+      <!-- REGISTER -->
+      <form id="form-register" style="display:none" onsubmit="return doRegister(event)">
+        <h2>สมัครใช้งานบัญชี</h2>
+        <p class="sub" id="register-sub">สร้างบัญชีก่อน แล้วยื่นใบสมัครสมาชิกในขั้นถัดไป — บัญชีจะผูกกับข้อมูลสมาชิกอัตโนมัติเมื่อใบสมัครได้รับอนุมัติ</p>
+
+        <a href="#" id="register-mode-toggle" class="existing-member-callout" onclick="toggleRegisterMode(); return false;">
+          <span class="existing-member-callout-icon">🪪</span>
+          <span id="register-mode-toggle-text">เป็นสมาชิกสามัญ/สมทบของสภาวิชาชีพฯ อยู่แล้ว? <u>คลิกที่นี่</u></span>
+        </a>
+
+        <div id="register-fields-new">
+          <label>ประเภทบัญชีที่ต้องการสร้าง</label>
+          <div class="acct-type-choice" style="display:flex; gap:8px; margin:4px 0 10px; flex-wrap:wrap">
+            <label style="width:auto; display:inline-flex; align-items:center; gap:6px; font-weight:400"><input type="radio" name="r-acct" value="person" style="width:auto" checked onchange="onAcctTypeChange()"> บุคคล (สมัครสมาชิกสามัญ/สมทบ)</label>
+            <label style="width:auto; display:inline-flex; align-items:center; gap:6px; font-weight:400"><input type="radio" name="r-acct" value="org" style="width:auto" onchange="onAcctTypeChange()"> องค์กร (สมาชิกวิสามัญ)</label>
+          </div>
+          <div id="r-org-box" style="display:none">
+            <p class="sub" style="margin:0 0 8px">บัญชีองค์กรแยกจากบัญชีบุคคล — ตัวแทนหน่วยงานที่เป็นสมาชิกสภาฯ ประเภทอื่นอยู่แล้ว ต้องตั้งชื่อผู้ใช้งานใหม่ ไม่ใช้ซ้ำกับบัญชีส่วนตัว</p>
+            <label for="r-org-name">ชื่อองค์กร/หน่วยงาน</label>
+            <input type="text" id="r-org-name">
+          </div>
+          <label for="r-username">ตั้งชื่อผู้ใช้งาน</label>
+          <input type="text" id="r-username">
+          <label for="r-password">ตั้งรหัสผ่าน</label>
+          <input type="password" id="r-password" minlength="8">
+        </div>
+
+        <div id="register-fields-existing" style="display:none">
+          <label for="r-national-id">เลขประจำตัวประชาชน (13 หลัก)</label>
+          <input type="text" id="r-national-id" pattern="[0-9]{13}" maxlength="13">
+          <label for="r-phone">เบอร์โทรศัพท์ที่แจ้งไว้กับสภาวิชาชีพฯ</label>
+          <input type="tel" id="r-phone">
+          <label for="r-username2">ตั้งชื่อผู้ใช้งาน</label>
+          <input type="text" id="r-username2">
+          <label for="r-password2">ตั้งรหัสผ่าน</label>
+          <input type="password" id="r-password2" minlength="8">
+        </div>
+
+        <label class="pdpa-row" style="display:flex; gap:8px; align-items:flex-start; font-weight:400; margin:12px 0 14px; line-height:1.5; font-size:14px">
+          <input type="checkbox" id="r-pdpa" style="width:auto; margin-top:4px">
+          <span>ข้าพเจ้าได้อ่านและยินยอมให้สภาวิชาชีพฯ เก็บ ใช้ และเปิดเผยข้อมูลส่วนบุคคลตาม <a href="pdpa-policy.html" target="_blank" rel="noopener">ประกาศความเป็นส่วนตัว (PDPA)</a> รวมถึงข้อมูลอ่อนไหว (ศาสนา เชื้อชาติ เลขประจำตัวประชาชน)</span>
+        </label>
+        <button class="btn" type="submit">สร้างบัญชี</button>
+
+        <div class="or-divider"><span>หรือ</span></div>
+        <button type="button" class="btn thaid-btn" onclick="loginWithThaid()">เข้าสู่ระบบด้วย ThaID</button>
+      </form>
+
+      <p class="portal-switch">เจ้าหน้าที่สภาวิชาชีพฯ? <a href="admin-login.html">เข้าสู่ระบบที่นี่</a></p>
+      <p class="portal-switch">ต้องการตรวจสอบสถานะสมาชิก/ใบอนุญาต? <a href="public-search.html">ค้นหาที่นี่</a> · ดูคะแนนสอบข้อเขียน? <a href="exam-result.html">ค้นหาผลสอบ</a> (ไม่ต้องเข้าสู่ระบบ)</p>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+function showTab(which) {
+  document.getElementById('tab-login').classList.toggle('active', which === 'login');
+  document.getElementById('tab-register').classList.toggle('active', which === 'register');
+  document.getElementById('form-login').style.display = which === 'login' ? 'block' : 'none';
+  document.getElementById('form-register').style.display = which === 'register' ? 'block' : 'none';
+  document.getElementById('error').style.display = 'none';
+  if (which === 'register' && registerMode !== 'new') { toggleRegisterMode(); }
+}
+
+let registerMode = 'new'; // 'new' = สมาชิกใหม่ (username+password ตรงๆ) | 'existing' = สมาชิกเดิม (ยืนยันด้วยเลขบัตร+เบอร์โทร)
+
+function onAcctTypeChange() {
+  const isOrg = document.querySelector('input[name="r-acct"]:checked').value === 'org';
+  document.getElementById('r-org-box').style.display = isOrg ? 'block' : 'none';
+  document.getElementById('register-mode-toggle').style.display = isOrg ? 'none' : '';
+  document.getElementById('register-sub').textContent = isOrg
+    ? 'สร้างบัญชีสำหรับองค์กรก่อน แล้วยื่นใบสมัครสมาชิกวิสามัญในขั้นถัดไป — บัญชีจะผูกกับข้อมูลองค์กรเมื่อใบสมัครได้รับอนุมัติ'
+    : 'สร้างบัญชีก่อน แล้วยื่นใบสมัครสมาชิกในขั้นถัดไป — บัญชีจะผูกกับข้อมูลสมาชิกอัตโนมัติเมื่อใบสมัครได้รับอนุมัติ';
+}
+
+function toggleRegisterMode() {
+  registerMode = registerMode === 'new' ? 'existing' : 'new';
+  const isExisting = registerMode === 'existing';
+  document.getElementById('register-fields-new').style.display = isExisting ? 'none' : 'block';
+  document.getElementById('register-fields-existing').style.display = isExisting ? 'block' : 'none';
+  document.getElementById('register-mode-toggle-text').innerHTML = isExisting
+    ? 'เป็นผู้สมัครใหม่ ยังไม่เคยเป็นสมาชิก? <u>คลิกที่นี่</u>'
+    : 'เป็นสมาชิกสามัญ/สมทบของสภาวิชาชีพฯ อยู่แล้ว? <u>คลิกที่นี่</u>';
+  document.getElementById('register-mode-toggle').classList.toggle('existing-member-callout-active', isExisting);
+  document.getElementById('register-sub').textContent = isExisting
+    ? 'สำหรับสมาชิกสามัญ/สมทบที่มีข้อมูลอยู่ในระบบแล้ว แต่ยังไม่เคยสร้างบัญชีเข้าใช้งาน — ยืนยันตัวตนด้วยเลขประจำตัวประชาชนและเบอร์โทรศัพท์ที่ตรงกับข้อมูลที่แจ้งไว้กับสภาวิชาชีพฯ'
+    : 'สร้างบัญชีก่อน แล้วยื่นใบสมัครสมาชิกในขั้นถัดไป — บัญชีจะผูกกับข้อมูลสมาชิกอัตโนมัติเมื่อใบสมัครได้รับอนุมัติ';
+  document.getElementById('error').style.display = 'none';
+  if (!isExisting) onAcctTypeChange();
+}
+
+function showError(msg) {
+  const box = document.getElementById('error');
+  box.textContent = msg;
+  box.style.display = 'block';
+}
+
+function loginWithThaid() {
+  window.location.href = API_BASE_URL + '?action=thaidRedirect&role=member';
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  try {
+    const data = await apiCall('login', {
+      username: document.getElementById('l-username').value.trim(),
+      password: document.getElementById('l-password').value
+    });
+    if (data.role.startsWith('admin')) {
+      showError('บัญชีนี้เป็นบัญชีเจ้าหน้าที่ กรุณาเข้าสู่ระบบที่หน้าสำหรับเจ้าหน้าที่ (ลิงก์ด้านล่าง)');
+      return false;
+    }
+    Auth.setSession(data);
+    window.location.href = 'member-home.html';
+  } catch (err) {
+    showError(err.message);
+  }
+  return false;
+}
+
+let pdpaVersion = '';
+apiCall('getPdpaPolicy').then(p => { pdpaVersion = p.version; }).catch(() => {});
+
+async function doRegister(e) {
+  e.preventDefault();
+  try {
+    if (!document.getElementById('r-pdpa').checked) { showError('กรุณาอ่านและติ๊กยินยอมประกาศความเป็นส่วนตัว (PDPA) ก่อนสร้างบัญชี'); return false; }
+    if (!pdpaVersion) { try { pdpaVersion = (await apiCall('getPdpaPolicy')).version; } catch (err) { showError('ไม่สามารถโหลดประกาศ PDPA ได้ กรุณาลองใหม่'); return false; } }
+    if (registerMode === 'existing') {
+      const nationalId = document.getElementById('r-national-id').value.trim();
+      const phone = document.getElementById('r-phone').value.trim();
+      const username = document.getElementById('r-username2').value.trim();
+      const password = document.getElementById('r-password2').value;
+      if (!nationalId || !phone || !username || !password) { showError('กรุณากรอกข้อมูลให้ครบทุกช่อง'); return false; }
+      await apiCall('claimExistingMemberAccount', { national_id: nationalId, phone, username, password, pdpa_accept: true, pdpa_version: pdpaVersion });
+      showToast('สร้างบัญชีสำเร็จ ผูกกับข้อมูลสมาชิกของท่านเรียบร้อยแล้ว กรุณาเข้าสู่ระบบ', 'success');
+    } else {
+      const username = document.getElementById('r-username').value.trim();
+      const password = document.getElementById('r-password').value;
+      if (!username || !password) { showError('กรุณากรอกข้อมูลให้ครบทุกช่อง'); return false; }
+      const acctType = document.querySelector('input[name="r-acct"]:checked').value;
+      const displayName = document.getElementById('r-org-name').value.trim();
+      if (acctType === 'org' && !displayName) { showError('กรุณาระบุชื่อองค์กร/หน่วยงาน'); return false; }
+      await apiCall('register', { username, password, account_type: acctType, display_name: displayName, pdpa_accept: true, pdpa_version: pdpaVersion });
+      showToast('สร้างบัญชีสำเร็จ กรุณาเข้าสู่ระบบ แล้วยื่นใบสมัครสมาชิกในขั้นตอนถัดไป', 'success');
+    }
+    showTab('login');
+  } catch (err) {
+    showError(err.message);
+  }
+  return false;
+}
+
+// error ที่ redirect กลับมาจาก ThaID (ผ่าน auth-callback.html)
+const hashParams = new URLSearchParams(location.hash.slice(1));
+if (hashParams.get('error')) {
+  showError(hashParams.get('error'));
+  history.replaceState(null, '', location.pathname);
+}
+
+if (Auth.isLoggedIn() && !Auth.getRole().startsWith('admin')) {
+  window.location.href = 'member-home.html';
+}
+
+// TOR ข้อ 8.8 — ตัวอย่างการเชื่อมโยงสถิติสมาชิกแบบเรียลไทม์ผ่าน public action (ไม่ต้อง login)
+// เว็บไซต์หลักของสภาฯ หรือเว็บการศึกษาต่อเนื่อง สามารถเรียก endpoint นี้ (action: publicStats) ไปแสดงผลในหน้าเว็บของตนเองได้เช่นเดียวกัน
+async function loadPublicStatsWidget() {
+  try {
+    const s = await apiCall('publicStats');
+    // กรอง key "วิสามัญ" ออกจาก byType เผื่อ backend เวอร์ชันเก่ายังไม่ได้อัปเดต (ป้องกันแสดงซ้ำกับบรรทัด "หน่วยงาน" ด้านล่าง)
+    const parts = Object.entries(s.byType).filter(([k]) => k !== 'วิสามัญ').map(([k, v]) => `${k} ${v.toLocaleString()} คน`);
+    parts.push('วิสามัญ ' + (s.orgCount || 0).toLocaleString() + ' หน่วยงาน');
+    parts.push('กิตติมศักดิ์ ' + (s.honoraryCount || 0).toLocaleString() + ' คน');
+    document.getElementById('publicStatsWidget').innerHTML = `
+      <div class="stats-widget-total">สมาชิกทั้งหมด <b>${s.totalMembers.toLocaleString()}</b></div>
+      <div class="stats-widget-breakdown">${parts.join(' · ')}</div>
+      <div class="stats-widget-licensed">นักสังคมสงเคราะห์รับอนุญาต (สค.ร. / LSW) <b>${(s.licensedCount || 0).toLocaleString()}</b> คน</div>
+    `;
+  } catch (err) { /* ไม่ต้องแสดง error ให้ผู้ใช้เห็น เป็นแค่ widget เสริม */ }
+}
+loadPublicStatsWidget();
+checkBackendVersionAndWarn();
+</script>
+</body>
+</html>

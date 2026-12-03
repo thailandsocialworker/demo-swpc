@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ใบอนุญาต</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><img src="logo.png" alt="ตราสภาฯ">สภาวิชาชีพฯ<br>พื้นที่สมาชิก</div>
+    <nav>
+      <a href="member-home.html">หน้าหลัก</a>
+      <a href="member-dashboard.html">ข้อมูลของฉัน</a>
+      <a href="member-apply.html" id="navApply">สมัครสมาชิก</a>
+      <a href="member-name-change.html" id="navNameChange">ขอเปลี่ยนชื่อ-นามสกุล</a>
+      <a href="member-type-change.html" id="navTypeChange">เปลี่ยนประเภทสมาชิก</a>
+      <a href="member-license.html" id="navLicense" class="active">ใบอนุญาตของฉัน</a>
+      <a href="member-exam-apply.html" id="navExamApply">สมัครสอบข้อเขียน/สัมภาษณ์</a>
+      <a href="member-card.html" id="navCard">บัตรสมาชิก</a>
+      <a href="member-certificate.html" id="navCertificate" style="display:none">ใบรับรองสมาชิกวิสามัญ</a>
+      <a href="member-welfare.html">สวัสดิการสมาชิก</a>
+      <a href="member-receipts.html">ใบเสร็จของฉัน</a>
+      <a href="pdpa-consent.html">ข้อมูลส่วนบุคคล (PDPA)</a>
+      <a href="#" onclick="changeMyPasswordFlow(); return false;">เปลี่ยนรหัสผ่าน</a>
+      <a href="#" onclick="Auth.clear(); location.href='index.html'; return false;">ออกจากระบบ</a>
+    </nav>
+    <div class="footer" id="who"></div>
+  </aside>
+
+  <main class="main">
+    <header><h1>ใบอนุญาต</h1></header>
+
+    <div id="blockedPanel" class="panel" style="display:none">
+      <p class="empty-state" id="blockedText"></p>
+      <a class="btn" style="width:auto; display:inline-block" href="member-card.html">ไปที่หน้าบัตรสมาชิกเพื่อต่ออายุ</a>
+    </div>
+
+    <div id="sanctionBanner" class="panel" style="display:none; border-left:4px solid #dc2626; background:#fef2f2"></div>
+    <div id="cardSection" style="display:none">
+      <div class="card-tabs lic-only">
+        <button class="tab-chip active" onclick="showSide('front')">หน้าบัตร</button>
+        <button class="tab-chip" onclick="showSide('back')">หลังบัตร</button>
+      </div>
+
+      <div class="member-card card-license lic-only" id="cardFront">
+        <div class="card-top">
+          <img src="logo.png" class="card-logo">
+          <div class="card-title">
+            <div class="card-title-th">ใบอนุญาตผู้ประกอบวิชาชีพสังคมสงเคราะห์รับอนุญาต</div>
+            <div class="card-title-en">Licensed Social Worker</div>
+          </div>
+        </div>
+        <div class="card-body" id="cardBodyFront"></div>
+        <div class="card-bottom" id="cardSigFront"></div>
+      </div>
+
+      <div class="member-card card-license lic-only" id="cardBack" style="display:none">
+        <div class="card-back-layout">
+          <div class="card-back-text">
+            <p><b>ที่อยู่</b></p>
+            <p style="font-size:11px">สภาวิชาชีพสังคมสงเคราะห์<br>เลขที่ 255 ตึกกรมกิจการสตรีและสถาบันครอบครัว ชั้น 1<br>ถนนราชวิถี แขวงทุ่งพญาไท เขตราชเทวี กรุงเทพมหานคร 10400</p>
+            <p style="font-size:11px">Address<br>Social Work Professions Council<br>255 Ratchawithi Rd., Ratchathewi, Bangkok 10400 Thailand</p>
+            <p style="font-size:11px">Tel. 02 050 9427, 098 380 1351<br>Email: thaisocialworkcouncil@gmail.com</p>
+          </div>
+          <div class="card-back-qr">
+            <div id="qrcodeBack" class="card-qr"></div>
+            <p style="font-size:10px; text-align:center">สแกนเพื่อตรวจสอบ<br>ความถูกต้อง</p>
+          </div>
+        </div>
+        <p class="card-back-footer">บัตรนี้เป็นกรรมสิทธิ์ของสภาวิชาชีพสังคมสงเคราะห์</p>
+      </div>
+
+      <div class="card-alert lic-only" id="renewNotice">โปรดต่ออายุใบอนุญาตล่วงหน้า 180 วัน (6 เดือน) ก่อนบัตรหมดอายุ</div>
+
+      <div class="card-status-bar lic-only" id="statusBar"></div>
+
+      <div class="card-summary-bar lic-only" id="summaryBar"></div>
+
+      <div class="panel lic-only">
+        <h2>คะแนนการศึกษาต่อเนื่อง (CE) ปัจจุบัน</h2>
+        <div id="ceSection"></div>
+      </div>
+
+      <div class="panel lic-only" id="professionalTitlePanel" style="display:none">
+        <h2>คำนำหน้าวิชาชีพ "สค.ร." (อังกฤษ: LSW)</h2>
+        <p style="color:var(--muted); font-size:13px">นักสังคมสงเคราะห์รับอนุญาตที่มีใบอนุญาตสถานะปกติ เลือกใช้คำนำหน้าวิชาชีพ "สค.ร." (นักสังคมสงเคราะห์รับอนุญาต) แทนคำนำหน้าส่วนตัว (นาย/นาง/นางสาว) ในการแสดงผลชื่อต่อสาธารณะได้ (เช่น หน้าตรวจสอบสถานะใบอนุญาตสาธารณะ) — ไม่มีผลต่อเอกสารทางการที่ต้องตรงกับบัตรประชาชน</p>
+        <label style="display:flex; align-items:center; gap:8px; width:auto">
+          <input type="checkbox" id="useProfessionalPrefix" style="width:auto" onchange="toggleProfessionalPrefix()">
+          ใช้คำนำหน้า "สค.ร." แทนคำนำหน้าส่วนตัวในหน้าตรวจสอบสถานะสาธารณะ
+        </label>
+      </div>
+
+      <div class="panel lic-only">
+        <button class="btn small secondary" onclick="downloadCard()">ดาวน์โหลดบัตรใบอนุญาต (รูปภาพ)</button>
+        <button class="btn small" onclick="downloadPdf()">ดาวน์โหลดใบอนุญาต (PDF ใช้แทนตัวจริงได้)</button>
+      </div>
+
+      <div class="panel" id="trackPanel">
+        <h2>ติดตามคำขอขึ้นทะเบียน/ต่ออายุใบอนุญาต</h2>
+        <p style="color:var(--muted); font-size:13px">ดูสถานะ เอกสารที่แนบ และผลการพิจารณาของทุกคำขอที่เคยยื่นไว้</p>
+        <div id="myRequests"></div>
+      </div>
+
+      <div class="panel" id="registerPanel" style="display:none">
+        <h2>ขึ้นทะเบียนรับใบอนุญาต</h2>
+        <p style="color:var(--muted); font-size:13px">ต้องมีสถานภาพเป็นสมาชิกสามัญปกติ และแนบผลสอบข้อเขียนครบ 2 วิชา พร้อมผลการสอบสัมภาษณ์ ให้ครบก่อนยื่นคำขอ (TOR ข้อ 4.1.1) แล้วรอเจ้าหน้าที่ตรวจสอบ</p>
+        <div id="registerError" class="error-box"></div>
+        <div id="registerDocsBox">
+          <div class="doc-row"><label id="reg_subject1_label">ผลสอบข้อเขียน วิชาที่ 1 *</label><input type="file" id="reg_doc_subject1" accept=".pdf,.jpg,.jpeg,.png"></div>
+          <div class="doc-row"><label id="reg_subject2_label">ผลสอบข้อเขียน วิชาที่ 2 *</label><input type="file" id="reg_doc_subject2" accept=".pdf,.jpg,.jpeg,.png"></div>
+          <div class="doc-row"><label id="reg_interview_label">ผลการสอบสัมภาษณ์ *</label><input type="file" id="reg_doc_interview" accept=".pdf,.jpg,.jpeg,.png"></div>
+        </div>
+        <button class="btn" style="width:auto; margin-top:12px" onclick="submitRegistration()">ยื่นคำขอขึ้นทะเบียน</button>
+      </div>
+
+      <div class="panel" id="renewPanel" style="display:none">
+        <h2>ต่ออายุใบอนุญาต</h2>
+        <div id="renewError" class="error-box"></div>
+        <div id="renewForm"></div>
+      </div>
+
+      <div class="panel" id="notEligiblePanel" style="display:none">
+        <p class="empty-state" id="notEligibleText"></p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="api.js"></script>
+<script>
+Auth.requireRole(['member'], 'index.html');
+document.getElementById('who').textContent = 'ผู้ใช้งาน: ' + Auth.getUsername();
+
+function fmtDate(iso) { return iso ? new Date(iso).toLocaleDateString('th-TH') : '-'; }
+
+function daysUntilClient(iso) {
+  if (!iso) return null;
+  return Math.floor((new Date(iso).getTime() - Date.now()) / (24 * 3600 * 1000));
+}
+
+// TOR ข้อ 6.3: 3 ระดับ (ต่างจากบัตรสมาชิกที่มี 4 ระดับ) — อิงหน้าต่างต่ออายุ 180 วัน
+function statusInfo(days) {
+  if (days === null) return { label: 'ไม่ทราบสถานะ', cls: 'card-status-gray' };
+  if (days < 0) return { label: 'หมดอายุ', cls: 'card-status-red' };
+  if (days <= 180) return { label: 'หมดอายุในอีก 6 เดือน', cls: 'card-status-yellow' };
+  return { label: 'ยังไม่หมดอายุ', cls: 'card-status-green' };
+}
+
+function statusBadgeClass(status) {
+  if (status === 'ขึ้นทะเบียนสำเร็จ' || status === 'ต่ออายุสำเร็จ') return 'ok';
+  if (status === 'ไม่อนุมัติ') return 'warn';
+  return 'pending';
+}
+
+let currentData = null;
+let currentExamSubjects = ['วิชาที่ 1', 'วิชาที่ 2'];
+let currentInterviewLabel = 'ผลการสอบสัมภาษณ์';
+
+function showSide(side) {
+  document.getElementById('cardFront').style.display = side === 'front' ? 'block' : 'none';
+  document.getElementById('cardBack').style.display = side === 'back' ? 'block' : 'none';
+  document.querySelectorAll('.card-tabs .tab-chip').forEach((b, i) => b.classList.toggle('active', (side === 'front' && i === 0) || (side === 'back' && i === 1)));
+}
+
+function renderCard(data) {
+  const m = data.member, lic = data.license;
+  document.getElementById('cardBodyFront').innerHTML = `
+    <div class="card-photo">${m.photo_url ? `<img src="${toEmbeddableImageUrl(m.photo_url)}">` : '👤'}</div>
+    <div class="card-info">
+      <div class="card-name-th">${m.prefix_th || ''} ${m.first_name_th || ''} ${m.last_name_th || ''}</div>
+      <div class="card-name-en">${m.prefix_en || ''} ${m.first_name_en || ''} ${m.last_name_en || ''}</div>
+      <div class="card-row"><span>เลขประจำตัวประชาชน / ID Card Number</span><b>${m.national_id || '-'}</b></div>
+      <div class="card-dates-row">
+        <div><span>วันออกบัตร / Issue Date</span><b>${lic ? fmtDate(lic.issue_date) : '-'}</b></div>
+        <div><span>วันหมดอายุ / Expiry Date</span><b>${lic ? fmtDate(lic.expire_date) : '-'}</b></div>
+      </div>
+    </div>
+  `;
+  document.getElementById('cardSigFront').innerHTML = `
+    <div class="card-no-box">
+      <div class="card-no-label">เลขที่ใบอนุญาต<br><b>${lic ? lic.license_no : 'ยังไม่มี'}</b><br>License No.</div>
+    </div>
+    <div class="card-signature">
+      ${data.signatory.signature_url ? `<img class="sig-image" src="${toEmbeddableImageUrl(data.signatory.signature_url)}">` : '<div class="sig-line"></div>'}
+      <div class="sig-name">(${data.signatory.name})</div>
+      <div class="sig-position">${data.signatory.position}</div>
+    </div>
+  `;
+
+  const days = lic ? daysUntilClient(lic.expire_date) : null;
+  const st = statusInfo(days);
+  document.getElementById('statusBar').className = 'card-status-bar ' + st.cls;
+  document.getElementById('statusBar').textContent = st.label + (days !== null && days >= 0 ? ' (' + days + ' วัน)' : '');
+  // มีคำสั่งพักใช้/เพิกถอน: แถบสถานะต้องแสดงตามคำสั่ง ไม่ใช่ตามวันหมดอายุ (v20)
+  const rn = document.getElementById('renewNotice');
+  if (data.sanction) {
+    document.getElementById('statusBar').className = 'card-status-bar card-status-red';
+    document.getElementById('statusBar').textContent = data.sanction.action_type === 'พักใช้' ? 'ใบอนุญาตอยู่ระหว่างพักใช้' : 'ใบอนุญาตถูกเพิกถอน';
+    if (rn) rn.style.display = 'none';
+  } else if (rn) { rn.style.display = ''; }
+
+  document.getElementById('summaryBar').innerHTML = `
+    <div><span>เลขที่ใบอนุญาต</span><b>${lic ? lic.license_no : '-'}</b></div>
+    <div><span>วันออกบัตร</span><b>${lic ? fmtDate(lic.issue_date) : '-'}</b></div>
+    <div><span>วันหมดอายุ</span><b>${lic ? fmtDate(lic.expire_date) : '-'}</b></div>
+  `;
+
+  const pct1 = Math.min(100, Math.round((data.ceCat1 / data.ceMinCat1) * 100));
+  const pct2 = Math.min(100, Math.round((data.ceCat2 / data.ceMinCat2) * 100));
+  const pass1 = data.ceCat1 >= data.ceMinCat1;
+  const pass2 = data.ceCat2 >= data.ceMinCat2;
+  document.getElementById('ceSection').innerHTML = `
+    <p style="font-size:13px; color:var(--muted)">รอบสะสม 5 ปี ต้องผ่านเกณฑ์ทั้ง 2 หมวด</p>
+    <p><b>หมวด 1</b> (ด้านสังคมสงเคราะห์ศาสตร์โดยตรง): ${data.ceCat1} / ${data.ceMinCat1} หน่วยคะแนน ${pass1 ? '<span class="badge ok">ผ่านเกณฑ์</span>' : '<span class="badge pending">ยังไม่ครบ</span>'}</p>
+    <div class="ce-progress-track"><div class="ce-progress-fill" style="width:${pct1}%"></div></div>
+    <p style="margin-top:14px"><b>หมวด 2</b> (สังคมศาสตร์/มนุษยศาสตร์/จิตวิทยา/พฤติกรรมศาสตร์ ฯลฯ): ${data.ceCat2} / ${data.ceMinCat2} หน่วยคะแนน ${pass2 ? '<span class="badge ok">ผ่านเกณฑ์</span>' : '<span class="badge pending">ยังไม่ครบ</span>'}</p>
+    <div class="ce-progress-track"><div class="ce-progress-fill" style="width:${pct2}%"></div></div>
+    <p style="margin-top:10px">${pass1 && pass2 ? '<span class="badge ok">ผ่านเกณฑ์ CE ครบทั้ง 2 หมวดแล้ว — ต่ออายุด้วยวิธี CE ได้</span>' : '<span class="badge pending">ยังไม่ผ่านเกณฑ์ครบทั้ง 2 หมวด — ต้องต่ออายุด้วยการสอบข้อเขียนใหม่แทน</span>'}</p>
+    <p style="color:var(--muted); font-size:12px; margin-top:4px">* คะแนน CE กรอกด้วยมือโดยเจ้าหน้าที่ ยังไม่ได้เชื่อมต่อระบบ CE จริง</p>
+  `;
+
+  if (data.card && data.card.qr_token) {
+    const verifyUrl = location.origin + location.pathname.replace('member-license.html', '') + 'verify-card.html?token=' + data.card.qr_token;
+    const box = document.getElementById('qrcodeBack');
+    box.innerHTML = '';
+    if (window.QRCode) new QRCode(box, { text: verifyUrl, width: 110, height: 110 });
+  }
+}
+
+function renderPaySlipForm(a) {
+  return `
+    <div class="pay-box">
+      <p>ค่าธรรมเนียม: <b>${a.fee_amount} บาท</b> — โอนเข้าบัญชี 021-0-15582-5 ธนาคารกรุงไทย ชื่อบัญชี "สภาวิชาชีพสังคมสงเคราะห์" หรือชำระผ่านช่องทางอื่นด้านล่าง แล้วแนบสลิป/หลักฐานการชำระเงิน</p>
+      <label>ช่องทางการชำระเงิน</label>
+      <select id="channel_${a.application_id}" onchange="onChannelChange('${a.application_id}', ${a.fee_amount})">
+        ${PAYMENT_CHANNELS_CLIENT.map(c => `<option value="${c}">${c}</option>`).join('')}
+      </select>
+      <div id="qrBox_${a.application_id}" style="display:none; text-align:center; margin:10px 0">
+        <div id="qr_${a.application_id}"></div>
+        <p style="color:var(--muted); font-size:12px">สแกนด้วยแอปธนาคารเพื่อชำระเงิน ${a.fee_amount} บาท แล้วแนบสลิปยืนยันด้านล่าง</p>
+      </div>
+      <input type="file" id="slip_${a.application_id}" accept=".pdf,.jpg,.jpeg,.png">
+      <button type="button" class="btn small" onclick="submitSlip('${a.application_id}')">แนบสลิป/หลักฐานการชำระเงิน</button>
+    </div>`;
+}
+
+const PAYMENT_CHANNELS_CLIENT = ['โอนเงินผ่านธนาคาร (ตรวจสอบสลิปด้วยมือ)', 'พร้อมเพย์ (QR PromptPay)', 'บัตรเครดิต/เดบิต', 'Mobile Banking', 'เคาน์เตอร์เซอร์วิส/Bill Payment'];
+
+async function onChannelChange(applicationId, amount) {
+  const channel = document.getElementById('channel_' + applicationId).value;
+  const qrBox = document.getElementById('qrBox_' + applicationId);
+  if (channel !== 'พร้อมเพย์ (QR PromptPay)') { qrBox.style.display = 'none'; return; }
+  try {
+    const cfg = await apiCall('getPromptPayConfig');
+    qrBox.style.display = 'block';
+    if (!cfg.promptPayId) {
+      document.getElementById('qr_' + applicationId).innerHTML = '<p style="color:var(--muted); font-size:13px">ยังไม่ได้ตั้งค่าเลขพร้อมเพย์ของสภาฯ ในระบบ กรุณาโอนเข้าบัญชีธนาคารแทน</p>';
+      return;
+    }
+    renderPromptPayQr('qr_' + applicationId, cfg.promptPayId, amount);
+  } catch (err) {
+    qrBox.style.display = 'block';
+    document.getElementById('qr_' + applicationId).innerHTML = '<p style="color:var(--warn); font-size:13px">สร้าง QR ไม่สำเร็จ: ' + err.message + '</p>';
+  }
+}
+
+async function submitSlip(applicationId) {
+  const input = document.getElementById('slip_' + applicationId);
+  if (!input.files[0]) { showToast('กรุณาเลือกไฟล์สลิปก่อน', 'info'); return; }
+  const channelSel = document.getElementById('channel_' + applicationId);
+  const channel = channelSel ? channelSel.value : 'โอนเงินผ่านธนาคาร (ตรวจสอบสลิปด้วยมือ)';
+  try {
+    const uploaded = await uploadDocument(input.files[0], 'สลิปการโอนเงิน');
+    await apiCall('submitPaymentSlip', { application_id: applicationId, slip_url: uploaded.url, method: 'โอนเงิน', channel });
+    showToast('แนบสลิปสำเร็จ กรุณารอเจ้าหน้าที่ตรวจสอบ', 'success');    loadAll();
+  } catch (err) {
+    showToast('แนบสลิปไม่สำเร็จ: ' + err.message, 'error');  }
+}
+
+const RENEWAL_METHOD_LABEL = {
+  CE_before: 'ต่อก่อนหมดอายุด้วยผลการศึกษาต่อเนื่อง (CE)',
+  CE_after: 'ต่อหลังหมดอายุด้วยผลการศึกษาต่อเนื่อง (CE)',
+  exam: 'ต่อด้วยผลสอบข้อเขียนใหม่'
+};
+
+function requestDocsHtml(a) {
+  let docs = [];
+  try { docs = JSON.parse(a.documents_json || '[]'); } catch (e) { docs = []; }
+  if (!docs.length) return '';
+  return `<div style="margin-top:8px">
+    <p style="font-size:12px; color:var(--muted); margin-bottom:4px">เอกสารที่แนบ</p>
+    ${docs.map(d => `<div class="doc-item"><span>${d.doc_type || d.name}</span><a href="${d.url}" target="_blank">ดูเอกสาร</a></div>`).join('')}
+  </div>`;
+}
+
+function renderRequestHistory(data) {
+  const el = document.getElementById('myRequests');
+  const regApps = (data.registrationApplications || []).map(a => ({ a, kind: 'ขึ้นทะเบียนรับใบอนุญาต' }));
+  const renApps = (data.renewalApplications || []).map(a => {
+    let method = '';
+    try { method = (JSON.parse(a.ref_data_json || '{}').method) || ''; } catch (e) {}
+    return { a, kind: 'ต่ออายุใบอนุญาต' + (RENEWAL_METHOD_LABEL[method] ? ' — ' + RENEWAL_METHOD_LABEL[method] : '') };
+  });
+  const all = regApps.concat(renApps).sort((x, y) => new Date(y.a.submitted_at) - new Date(x.a.submitted_at));
+
+  if (!all.length) {
+    el.innerHTML = '<p class="empty-state">ยังไม่เคยยื่นคำขอขึ้นทะเบียน/ต่ออายุใบอนุญาต</p>';
+    return;
+  }
+
+  el.innerHTML = all.map(({ a, kind }) => {
+    const pm = data.payments.find(p => p.ref_id === a.application_id);
+    const receiptUrl = pm && pm.slip_url ? pm.slip_url : null;
+    return `
+      <div class="app-status-card">
+        <div>
+          <b>${kind}</b> — ยื่นเมื่อ ${fmtDate(a.submitted_at)}<br>
+          <span style="color:var(--muted); font-size:13px">เลขที่คำขอ ${a.application_id} • ค่าธรรมเนียม ${a.fee_amount} บาท</span>
+        </div>
+        <span class="badge ${statusBadgeClass(a.status)}">${a.status}</span>
+        ${a.reviewed_at ? `<p style="color:var(--muted); font-size:12px">เจ้าหน้าที่ตรวจสอบแล้วเมื่อ ${fmtDate(a.reviewed_at)}</p>` : ''}
+        ${a.status === 'ไม่อนุมัติ' && a.reject_reason ? '<p style="color:var(--warn); font-size:13px">เหตุผลที่ไม่อนุมัติ: ' + a.reject_reason + '</p>' : ''}
+        ${requestDocsHtml(a)}
+        ${a.status === 'รอชำระเงิน' ? renderPaySlipForm(a) : ''}
+        ${pm && pm.status === 'ชำระแล้ว' ? '<p style="color:var(--ok, green); font-size:13px; margin-top:6px">ชำระเงินแล้ว' + (pm.paid_at ? ' เมื่อ ' + fmtDate(pm.paid_at) : '') + '</p>' : ''}
+        ${receiptUrl ? `<a class="btn small secondary" style="width:auto" href="${receiptUrl}" target="_blank">ดูใบเสร็จ/สลิป</a>` : ''}
+      </div>`;
+  }).join('');
+}
+
+function renderRegisterPanel(eligibility) {
+  currentExamSubjects = eligibility.examSubjects || ['วิชาที่ 1', 'วิชาที่ 2'];
+  currentInterviewLabel = eligibility.interviewDocLabel || 'ผลการสอบสัมภาษณ์';
+  document.getElementById('reg_subject1_label').textContent = 'ผลสอบข้อเขียน ' + currentExamSubjects[0] + ' *';
+  document.getElementById('reg_subject2_label').textContent = 'ผลสอบข้อเขียน ' + currentExamSubjects[1] + ' *';
+  document.getElementById('reg_interview_label').textContent = currentInterviewLabel + ' *';
+}
+
+async function submitRegistration() {
+  const errBox = document.getElementById('registerError');
+  errBox.style.display = 'none';
+  try {
+    const f1 = document.getElementById('reg_doc_subject1').files[0];
+    const f2 = document.getElementById('reg_doc_subject2').files[0];
+    const f3 = document.getElementById('reg_doc_interview').files[0];
+    if (!f1 || !f2 || !f3) throw new Error('กรุณาแนบผลสอบข้อเขียนทั้ง 2 วิชา และผลการสอบสัมภาษณ์ให้ครบ');
+    const documents = [];
+    documents.push(await uploadDocument(f1, 'ผลสอบข้อเขียน ' + currentExamSubjects[0]));
+    documents.push(await uploadDocument(f2, 'ผลสอบข้อเขียน ' + currentExamSubjects[1]));
+    documents.push(await uploadDocument(f3, currentInterviewLabel));
+    const res = await apiCall('submitLicenseRegistration', { documents });
+    showToast('ยื่นคำขอขึ้นทะเบียนสำเร็จ เลขที่คำขอ ' + res.application_id, 'success');    loadAll();
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.style.display = 'block';
+  }
+}
+
+function renderRenewForm(eligibility) {
+  const isAfter = eligibility.isAfterExpiry;
+  const ceQualified = eligibility.ceQualified;
+  const ceOptionLabel = isAfter ? 'ต่อหลังหมดอายุด้วยผลการศึกษาต่อเนื่อง (CE)' : 'ต่อก่อนหมดอายุด้วยผลการศึกษาต่อเนื่อง (CE)';
+  currentExamSubjects = eligibility.examSubjects || ['วิชาที่ 1', 'วิชาที่ 2'];
+  currentInterviewLabel = eligibility.interviewDocLabel || 'ผลการสอบสัมภาษณ์';
+  const licenseRegFee = eligibility.licenseRegistrationFee || 0;
+  const examSubjectFee = eligibility.examSubjectFee || 0;
+  // ค่าธรรมเนียมที่ชำระตอนยื่นคำขอนี้ = ค่าขึ้นทะเบียนรับใบอนุญาตเท่านั้น (ถือเป็นการขึ้นทะเบียนใหม่ด้วยผลสอบ)
+  // ค่าสมัครสอบข้อเขียนแต่ละวิชาต้องชำระแยกต่างหากตอนสมัครสอบ ก่อนสอบผ่านแล้วค่อยมายื่นคำขอนี้ — ไม่รวมอยู่ในยอดนี้
+  const examFeeTotal = licenseRegFee;
+
+  document.getElementById('renewForm').innerHTML = `
+    <p>สถานะใบอนุญาต: ${isAfter ? '<span class="badge warn">หมดอายุแล้ว</span>' : '<span class="badge pending">เหลืออีก ' + eligibility.daysUntilExpire + ' วัน</span>'}</p>
+    <p>คะแนน CE (ตามผลประเมินจากเว็บไซต์การศึกษาต่อเนื่องสภาฯ): หมวด 1 ${eligibility.ceCat1}/${eligibility.ceMinCat1} • หมวด 2 ${eligibility.ceCat2}/${eligibility.ceMinCat2}
+      ${ceQualified ? '<span class="badge ok">ผ่านเกณฑ์ CE</span>' : '<span class="badge pending">ยังไม่ผ่านเกณฑ์ CE</span>'}</p>
+    <label>เลือกวิธีต่ออายุ</label>
+    <select id="renew_method" onchange="toggleRenewMethodUI()">
+      ${ceQualified ? `<option value="${isAfter ? 'CE_after' : 'CE_before'}">${ceOptionLabel}</option>` : ''}
+      <option value="exam">ต่อด้วยผลสอบข้อเขียนใหม่ (ค่าขึ้นทะเบียน ${examFeeTotal.toLocaleString()} บาท ไม่รวมค่าสมัครสอบ)</option>
+    </select>
+    ${!ceQualified ? `<p style="color:var(--warn); font-size:12px">ผู้ที่จะกดต่ออายุด้วยผล CE ได้ ต้องผ่านเกณฑ์ CE ครบทั้ง 2 หมวดแล้วเท่านั้น (ดูคะแนนสะสมด้านบน) — บัญชีนี้ยังไม่ผ่านเกณฑ์ จึงเลือกได้เฉพาะวิธีสอบข้อเขียนใหม่</p>` : ''}
+
+    <div id="ceAfterDocsBox" style="display:none">
+      <p style="color:var(--muted); font-size:12px">กรณีต่อหลังหมดอายุด้วยผล CE ต้องแนบผลการสอบสัมภาษณ์เพิ่มเติมด้วย</p>
+      <div class="doc-row"><label>ผลการสอบสัมภาษณ์ *</label><input type="file" id="doc_interview_ce" accept=".pdf,.jpg,.jpeg,.png"></div>
+    </div>
+
+    <div id="examDocsBox" style="display:none">
+      <p style="color:var(--muted); font-size:12px">ต้องแนบผลสอบข้อเขียนครบ 2 วิชา และผลสอบสัมภาษณ์ (ต้องสอบผ่านก่อนจึงจะยื่นคำขอนี้ได้) — ค่าสมัครสอบข้อเขียนวิชาละ ${examSubjectFee.toLocaleString()} บาท ชำระแยกต่างหากตอนสมัครสอบ ไม่รวมอยู่ในยอดนี้ ส่วนค่าธรรมเนียมที่ต้องชำระตอนยื่นคำขอนี้คือค่าขึ้นทะเบียนรับใบอนุญาตใหม่ ${examFeeTotal.toLocaleString()} บาท</p>
+      <div class="doc-row"><label>ผลสอบข้อเขียน ${currentExamSubjects[0]} *</label><input type="file" id="doc_subject1" accept=".pdf,.jpg,.jpeg,.png"></div>
+      <div class="doc-row"><label>ผลสอบข้อเขียน ${currentExamSubjects[1]} *</label><input type="file" id="doc_subject2" accept=".pdf,.jpg,.jpeg,.png"></div>
+      <div class="doc-row"><label>ผลสอบสัมภาษณ์ *</label><input type="file" id="doc_interview_exam" accept=".pdf,.jpg,.jpeg,.png"></div>
+    </div>
+
+    <button class="btn" style="width:auto; margin-top:12px" onclick="submitRenewal(${isAfter})">ยื่นคำขอต่ออายุ</button>
+  `;
+  toggleRenewMethodUI();
+}
+
+function toggleRenewMethodUI() {
+  const method = document.getElementById('renew_method').value;
+  document.getElementById('ceAfterDocsBox').style.display = (method === 'CE_after') ? 'block' : 'none';
+  document.getElementById('examDocsBox').style.display = (method === 'exam') ? 'block' : 'none';
+}
+
+async function submitRenewal(isAfter) {
+  const errBox = document.getElementById('renewError');
+  errBox.style.display = 'none';
+  const method = document.getElementById('renew_method').value;
+  try {
+    const documents = [];
+    if (method === 'CE_after') {
+      const file = document.getElementById('doc_interview_ce').files[0];
+      if (!file) throw new Error('กรุณาแนบผลการสอบสัมภาษณ์');
+      documents.push(await uploadDocument(file, currentInterviewLabel));
+    }
+    if (method === 'exam') {
+      const f1 = document.getElementById('doc_subject1').files[0];
+      const f2 = document.getElementById('doc_subject2').files[0];
+      const f3 = document.getElementById('doc_interview_exam').files[0];
+      if (!f1 || !f2 || !f3) throw new Error('กรุณาแนบผลสอบข้อเขียนทั้ง 2 วิชา และผลสอบสัมภาษณ์ให้ครบ');
+      documents.push(await uploadDocument(f1, 'ผลสอบข้อเขียน ' + currentExamSubjects[0]));
+      documents.push(await uploadDocument(f2, 'ผลสอบข้อเขียน ' + currentExamSubjects[1]));
+      documents.push(await uploadDocument(f3, currentInterviewLabel));
+    }
+    const payload = { method, documents };
+    const res = await apiCall('submitLicenseRenewal', payload);
+    showToast(res.status === 'รอชำระเงิน' ? 'ยื่นคำขอสำเร็จ กรุณาชำระเงินที่ด้านล่าง' : 'ยื่นคำขอสำเร็จ กรุณารอเจ้าหน้าที่ตรวจสอบ', 'success');    loadAll();
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.style.display = 'block';
+  }
+}
+
+function downloadCard() {
+  const target = document.getElementById('cardFront').style.display !== 'none' ? 'cardFront' : 'cardBack';
+  html2canvas(document.getElementById(target), { scale: 2 }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'ใบอนุญาต.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+async function downloadPdf() {
+  try {
+    const res = await apiCall('generateLicensePdf');
+    window.open(res.url, '_blank');
+  } catch (err) {
+    showToast('สร้าง PDF ไม่สำเร็จ: ' + err.message, 'error');  }
+}
+
+async function loadEligibilityPanels(hasLicense, hasRequests) {
+  document.getElementById('registerPanel').style.display = 'none';
+  document.getElementById('renewPanel').style.display = 'none';
+  document.getElementById('notEligiblePanel').style.display = 'none';
+
+  try {
+    const regCheck = await apiCall('getRegistrationEligibility');
+    if (regCheck.eligible) {
+      document.getElementById('registerPanel').style.display = 'block';
+      renderRegisterPanel(regCheck);
+      return;
+    }
+    const renewCheck = await apiCall('getRenewalEligibility');
+    if (renewCheck.eligible) {
+      document.getElementById('renewPanel').style.display = 'block';
+      renderRenewForm(renewCheck);
+      return;
+    }
+    if (hasLicense) {
+      document.getElementById('notEligiblePanel').style.display = 'block';
+      document.getElementById('notEligibleText').textContent = renewCheck.reason;
+    } else if (!hasRequests) {
+      // ยังไม่มีสิทธิ์ขึ้นทะเบียนและไม่เคยยื่นคำขอ — แจ้งเหตุผลเพียงอย่างเดียว
+      document.getElementById('notEligiblePanel').style.display = 'block';
+      document.getElementById('notEligibleText').textContent = regCheck.reason || 'ยังไม่มีสิทธิ์ยื่นขอขึ้นทะเบียนรับใบอนุญาต';
+    }
+  } catch (err) {
+    document.getElementById('notEligiblePanel').style.display = 'block';
+    document.getElementById('notEligibleText').textContent = 'ตรวจสอบสิทธิ์ไม่สำเร็จ: ' + err.message;
+  }
+}
+
+async function toggleProfessionalPrefix() {
+  const checked = document.getElementById('useProfessionalPrefix').checked;
+  try {
+    await apiCall('updateMember', { patch: { use_professional_prefix: checked ? 'true' : 'false' } });
+    showToast(checked ? 'เปิดใช้คำนำหน้า "สค.ร." แล้ว' : 'ปิดใช้คำนำหน้า "สค.ร." แล้ว', 'success');
+  } catch (err) {
+    showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
+    document.getElementById('useProfessionalPrefix').checked = !checked;
+  }
+}
+
+async function loadAll() {
+  try {
+    const data = await apiCall('getMyLicenseCard');
+    currentData = data;
+
+    if (data.accessBlocked) {
+      document.getElementById('cardSection').style.display = 'none';
+      document.getElementById('blockedPanel').style.display = 'block';
+      document.getElementById('blockedText').textContent = data.reason;
+      return;
+    }
+
+    document.getElementById('blockedPanel').style.display = 'none';
+    document.getElementById('cardSection').style.display = 'block';
+    updateNavVisibility(data.member);
+    const sb = document.getElementById('sanctionBanner');
+    if (data.sanction) {
+      const fmtYmd = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('th-TH') : '-'; };
+      sb.style.display = 'block';
+      sb.innerHTML = '<h3 style="margin:0 0 4px; color:#b91c1c"></h3><p style="margin:0"></p>';
+      sb.querySelector('h3').textContent = 'ใบอนุญาตของท่านอยู่ในสถานะ' + data.sanction.action_type;
+      sb.querySelector('p').textContent = 'ตามมติ/หนังสือคณะกรรมการจรรยาบรรณ เลขที่ ' + data.sanction.ethics_case_no +
+        ' มีผลตั้งแต่วันที่ ' + fmtYmd(data.sanction.effective_date) +
+        (data.sanction.action_type === 'พักใช้' ? ' ถึงวันที่ ' + fmtYmd(data.sanction.suspend_until) : '') +
+        (data.sanction.action_type === 'พักใช้' ? ' — ระหว่างพักใช้' : ' — เมื่อถูกเพิกถอน') + ' ไม่สามารถยื่นต่ออายุใบอนุญาตได้ หากมีข้อสงสัยกรุณาติดต่อสำนักงานสภาวิชาชีพสังคมสงเคราะห์';
+    } else { sb.style.display = 'none'; }
+    // สมาชิกสมทบไม่มีสิทธิ์ยื่นขอใบอนุญาต (ต้องเป็นสมาชิกสามัญ) — ไม่แสดงหน้านี้
+    if (data.member && data.member.member_type === 'สมทบ') { location.replace('member-dashboard.html'); return; }
+    // ยังไม่มีใบอนุญาตจริง (ยังไม่เคยได้เลขที่ใบอนุญาต): ซ่อนบัตร/CE/ดาวน์โหลด/สถานะ แสดงเฉพาะส่วนขึ้นทะเบียน (และส่วนติดตามคำขอเมื่อเคยยื่นแล้ว)
+    const hasLicense = !!(data.license && data.license.license_no);
+    const hasRequests = (data.registrationApplications || []).length + (data.renewalApplications || []).length > 0;
+    document.querySelectorAll('.lic-only').forEach(el => { el.style.display = hasLicense ? '' : 'none'; });
+    if (hasLicense) showSide('front');
+    document.getElementById('trackPanel').style.display = (hasLicense || hasRequests) ? 'block' : 'none';
+    if (hasLicense) { renderCard(data); }
+    renderRequestHistory(data);
+    await loadEligibilityPanels(hasLicense, hasRequests);
+
+    const panel = document.getElementById('professionalTitlePanel');
+    if (hasLicense && data.license.status === 'ปกติ') {
+      panel.style.display = 'block';
+      document.getElementById('useProfessionalPrefix').checked = isTrueVal(data.member.use_professional_prefix);
+    } else {
+      panel.style.display = 'none';
+    }
+  } catch (err) {
+    document.getElementById('cardSection').style.display = 'none';
+    document.getElementById('blockedPanel').style.display = 'block';
+    if (String(err.message).includes('ยังไม่ผูกกับข้อมูลสมาชิก')) {
+      document.getElementById('blockedText').innerHTML = 'เมนูนี้ใช้ได้เมื่อใบสมัครของท่านได้รับอนุมัติและชำระเงินแล้วเท่านั้น<br><a class="btn small" style="width:auto; display:inline-block; margin-top:10px" href="member-apply.html">ไปที่หน้าสมัครสมาชิก</a>';
+    } else {
+      document.getElementById('blockedText').textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + err.message;
+    }
+  }
+}
+
+loadAll();
+applyMemberNavVisibility();
+</script>
+</body>
+</html>

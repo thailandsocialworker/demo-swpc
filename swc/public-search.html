@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตรวจสอบสถานะสมาชิก/ผู้ได้รับใบอนุญาต — สภาวิชาชีพสังคมสงเคราะห์</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="public-shell public-shell-wide">
+  <div class="verify-banner">
+    <img src="logo.png" alt="ตราสภาฯ" class="logo-mark">
+    <div>
+      <div class="verify-banner-title">ตรวจสอบรายชื่อผู้ประกอบวิชาชีพสังคมสงเคราะห์รับอนุญาต</div>
+      <div class="verify-banner-sub">จากฐานข้อมูลสภาวิชาชีพสังคมสงเคราะห์</div>
+    </div>
+  </div>
+
+  <div class="public-card">
+    <div class="search-mode-tabs">
+      <button class="tab-chip active" id="tabName" onclick="switchMode('name')">ค้นหาจากชื่อ-นามสกุล</button>
+      <button class="tab-chip" id="tabLicense" onclick="switchMode('license')">ค้นหาจากเลขที่ใบอนุญาต</button>
+    </div>
+
+    <div id="modeNameBox">
+      <div class="grid-2">
+        <div><label>ชื่อ</label><input type="text" id="q_first_name" placeholder="เช่น สมชาย" onkeydown="if(event.key==='Enter') doSearch()"></div>
+        <div><label>นามสกุล</label><input type="text" id="q_last_name" placeholder="เช่น ใจดี" onkeydown="if(event.key==='Enter') doSearch()"></div>
+      </div>
+      <p class="search-hint">กรุณากรอกให้ถูกต้องอย่างน้อย 1 ช่อง (กรอกทั้งสองช่องเพื่อผลลัพธ์ที่แม่นยำขึ้น)</p>
+    </div>
+
+    <div id="modeLicenseBox" style="display:none">
+      <label>เลขที่ใบอนุญาต</label>
+      <input type="text" id="q_license_no" placeholder="เช่น 00001" onkeydown="if(event.key==='Enter') doSearch()">
+    </div>
+
+    <div class="search-row" style="margin-top:14px">
+      <button class="btn" style="width:auto" onclick="doSearch()">ค้นหา</button>
+      <button class="btn secondary" style="width:auto" onclick="clearSearch()">ล้างข้อมูล</button>
+    </div>
+
+    <div id="results"></div>
+
+    <p class="disclaimer">ข้อมูลเหล่านี้เป็นข้อมูลข่าวสารของราชการที่สามารถเปิดเผยได้ เพื่อประโยชน์ในการตรวจสอบอันเป็นการคุ้มครองประชาชนและเป็นประโยชน์ต่อสังคมโดยรวม เฉพาะผู้ที่ได้รับใบอนุญาตให้ประกอบวิชาชีพสังคมสงเคราะห์รับอนุญาต และยังมีสถานะปกติเท่านั้น</p>
+    <p class="back-link"><a href="index.html">← กลับหน้าหลัก</a></p>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+let searchMode = 'name';
+
+function switchMode(mode) {
+  searchMode = mode;
+  document.getElementById('tabName').classList.toggle('active', mode === 'name');
+  document.getElementById('tabLicense').classList.toggle('active', mode === 'license');
+  document.getElementById('modeNameBox').style.display = mode === 'name' ? 'block' : 'none';
+  document.getElementById('modeLicenseBox').style.display = mode === 'license' ? 'block' : 'none';
+  document.getElementById('results').innerHTML = '';
+}
+
+function clearSearch() {
+  document.getElementById('q_first_name').value = '';
+  document.getElementById('q_last_name').value = '';
+  document.getElementById('q_license_no').value = '';
+  document.getElementById('results').innerHTML = '';
+}
+
+function fmtDate(iso) { return iso ? new Date(iso).toLocaleDateString('th-TH') : '-'; }
+
+function emptyState(message) {
+  return `<div class="verify-empty-state">
+    <div class="verify-empty-icon">🔍</div>
+    <p>${message}</p>
+  </div>`;
+}
+
+async function doSearch() {
+  const box = document.getElementById('results');
+  let payload;
+  if (searchMode === 'license') {
+    const licenseNo = document.getElementById('q_license_no').value.trim();
+    if (!licenseNo) { box.innerHTML = emptyState('กรุณากรอกเลขที่ใบอนุญาต'); return; }
+    payload = { license_no: licenseNo };
+  } else {
+    const firstName = document.getElementById('q_first_name').value.trim();
+    const lastName = document.getElementById('q_last_name').value.trim();
+    if (!firstName && !lastName) { box.innerHTML = emptyState('กรุณากรอกชื่อหรือนามสกุลอย่างน้อย 1 ช่อง'); return; }
+    payload = { first_name: firstName, last_name: lastName };
+  }
+
+  box.innerHTML = '<div class="verify-loading"><div class="spinner"></div>กำลังค้นหา...</div>';
+  try {
+    const results = await apiCall('publicSearchMembers', payload);
+    if (!results.length) {
+      box.innerHTML = emptyState('ไม่พบข้อมูลที่ตรงกับคำค้นหา — ท่านอาจพิมพ์ชื่อผิด หรือบุคคลนี้ไม่มีใบอนุญาตประกอบวิชาชีพสังคมสงเคราะห์ในระบบ');
+      return;
+    }
+    box.innerHTML = `<p class="count-line">ค้นพบข้อมูล จำนวน ${results.length} รายการ</p>` +
+      results.map(r => `
+      <div class="verify-result-card ${!r.hasActiveLicense ? 'verify-result-nolicense' : ''}">
+        <div class="verify-result-photo">${r.photo_url ? `<img src="${toEmbeddableImageUrl(r.photo_url)}">` : '👤'}</div>
+        <div class="verify-result-main">
+          <div class="verify-result-name">${escapeHtml(r.name)} ${r.usedProfessionalTitle ? '<span style="color:var(--muted); font-weight:400; font-size:13px">(' + escapeHtml(r.name_en) + ')</span>' : ''}</div>
+          <div class="verify-result-type">สมาชิก${escapeHtml(r.member_type)}${r.expertise ? ' • ความเชี่ยวชาญ: ' + escapeHtml(r.expertise) : ''}</div>
+          ${!r.hasActiveLicense ? '<div class="no-license-note">⚠ ไม่มีใบอนุญาตประกอบวิชาชีพที่ใช้งานได้ในขณะนี้</div>' : `
+          <div class="verify-info-grid">
+            <div><span>สถานะใบอนุญาต</span><b><span class="badge ${r.status==='ปกติ'?'ok':(r.status==='ใกล้หมดอายุ'?'pending':'warn')}">${escapeHtml(r.status) || '-'}</span></b></div>
+            ${r.license_no !== '-' ? `<div><span>เลขที่ใบอนุญาต</span><b>${escapeHtml(r.license_no)}</b></div>` : ''}
+            ${r.license_issue_date ? `<div><span>วันที่ออกใบอนุญาต</span><b>${fmtDate(r.license_issue_date)}</b></div>` : ''}
+            ${r.expire_date ? `<div><span>วันที่ใบอนุญาตหมดอายุ</span><b>${fmtDate(r.expire_date)}</b></div>` : ''}
+          </div>
+          ${r.license_issue_date ? `<div style="font-size:12px; color:var(--muted); margin-top:10px">เป็นผู้ประกอบวิชาชีพสังคมสงเคราะห์รับอนุญาตตั้งแต่ พ.ศ. ${new Date(r.license_issue_date).getFullYear() + 543} (Permission to practice since ${new Date(r.license_issue_date).getFullYear()})</div>` : ''}
+          `}
+        </div>
+      </div>
+    `).join('') +
+    `<p class="photo-copyright-note">* ภาพในหน้านี้เป็นกรรมสิทธิ์ของสภาวิชาชีพสังคมสงเคราะห์ ห้ามนำไปใช้ในทางที่ผิดกฎหมาย</p>`;
+  } catch (err) {
+    box.innerHTML = emptyState('ค้นหาไม่สำเร็จ: ' + err.message);
+  }
+}
+checkBackendVersionAndWarn();
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คำขอสมัครสอบ — ระบบแอดมิน</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><img src="logo.png" alt="ตราสภาฯ">สภาวิชาชีพฯ<br>ระบบแอดมิน</div>
+    <nav>
+      <a href="admin-dashboard.html">แดชบอร์ด</a>
+
+      <div class="nav-group-label">สมาชิก</div>
+      <div class="nav-group">
+        <a href="admin-members.html">ข้อมูลสมาชิก</a>
+        <a href="admin-honorary.html">สมาชิกกิตติมศักดิ์</a>
+        <a href="admin-name-change.html">คำขอเปลี่ยนชื่อ-นามสกุล</a>
+        <a href="admin-type-change.html">เปลี่ยนประเภทสมาชิก</a>
+        <a href="admin-applications.html">คำขอสมัครสมาชิก</a>
+      </div>
+
+      <div class="nav-group-label">ใบอนุญาต</div>
+      <div class="nav-group">
+        <a href="admin-license-applications.html">คำขอใบอนุญาต</a>
+        <a href="admin-license-tools.html">เครื่องมือใบอนุญาต (กลุ่ม)</a>
+        <a href="admin-licenses.html">ข้อมูลใบอนุญาต</a>
+        <a href="admin-license-sanctions.html">พักใช้/เพิกถอนใบอนุญาต</a>
+      </div>
+
+      <div class="nav-group-label">สอบ</div>
+      <div class="nav-group">
+        <a href="admin-exam-rounds.html">จัดการรอบสอบ</a>
+        <a href="admin-exam-applications.html" class="active">คำขอสมัครสอบ</a>
+        <a href="admin-exam-results.html">นำเข้า/ดูผลสอบ</a>
+        <a href="admin-interviews.html">จัดการสอบสัมภาษณ์</a>
+      </div>
+
+      <div class="nav-group-label">การเงิน</div>
+      <div class="nav-group">
+        <a href="admin-payments.html">การชำระเงิน</a>
+        <a href="admin-refunds.html">คืนเงิน</a>
+        <a href="admin-reconciliation.html">กระทบยอดรายรับ</a>
+      </div>
+
+      <div class="nav-group-label">สวัสดิการและรายงาน</div>
+      <div class="nav-group">
+        <a href="admin-welfare.html">สวัสดิการสมาชิก</a>
+        <a href="admin-reports.html">รายงาน</a>
+      </div>
+
+      <div class="nav-group-label">ระบบ</div>
+      <div class="nav-group">
+        <a href="admin-users.html">ผู้ใช้งานระบบ</a>
+        <a href="admin-audit-log.html">ประวัติการใช้งาน</a>
+        <a href="admin-pdpa.html">PDPA: ความยินยอม/คำขอ</a>
+        <a href="admin-council-officers.html">นายกสภาฯ/เลขาธิการฯ</a>
+        <a href="admin-notifications.html">ประวัติการแจ้งเตือน</a>
+      </div>
+<a href="#" onclick="changeMyPasswordFlow(); return false;">เปลี่ยนรหัสผ่าน</a>
+      <a href="#" onclick="Auth.clear(); location.href='admin-login.html'; return false;">ออกจากระบบ</a>
+    </nav>
+    <div class="footer" id="who"></div>
+  </aside>
+
+  <main class="main">
+    <header><h1>คำขอสมัครสอบ</h1></header>
+
+    <div class="panel">
+      <div class="card-tabs">
+        <button class="tab-chip active" id="tab_เขียน" onclick="switchTab('เขียน')">สอบข้อเขียน</button>
+        <button class="tab-chip" id="tab_สัมภาษณ์" onclick="switchTab('สัมภาษณ์')">สอบสัมภาษณ์</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>รอตรวจสอบเอกสาร</h2>
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px">
+        <button class="btn small" id="bulkApproveBtn" onclick="bulkReview('approve')" disabled>อนุมัติที่เลือก</button>
+        <button class="btn small secondary" id="bulkRejectBtn" onclick="bulkReview('reject')" disabled>ไม่อนุมัติที่เลือก</button>
+        <span id="selectedCount" style="color:var(--muted); font-size:13px"></span>
+      </div>
+      <table>
+        <thead><tr><th><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"></th><th>รูป</th><th>เลขที่คำขอ</th><th>รอบสอบ</th><th>ชื่อสมาชิก</th><th>วันที่ยื่น</th><th>ค่าธรรมเนียม</th><th></th></tr></thead>
+        <tbody id="rowsReview"><tr><td colspan="8" class="empty-state">กำลังโหลด...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>ตรวจสอบการชำระเงิน (ค่าสมัครสอบข้อเขียน)</h2>
+      <table>
+        <thead><tr><th>เลขที่คำขอ</th><th>รอบสอบ</th><th>จำนวนเงิน</th><th>สลิป</th><th></th></tr></thead>
+        <tbody id="rowsPay"><tr><td colspan="5" class="empty-state">กำลังโหลด...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>รอผลสอบ — บันทึกผล</h2>
+      <table>
+        <thead><tr><th>เลขที่คำขอ</th><th>รหัสประจำตัวสอบ</th><th>รอบสอบ</th><th>ชื่อสมาชิก</th><th></th></tr></thead>
+        <tbody id="rowsResult"><tr><td colspan="5" class="empty-state">กำลังโหลด...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="panel" id="paidPanel">
+      <h2>จัดการผู้สมัครที่ชำระเงินแล้ว (สอบข้อเขียน)</h2>
+      <p style="color:var(--muted); font-size:13px">ขอคืนเงิน/เปลี่ยนรอบสอบ ใช้เฉพาะกรณีพิเศษที่สภาฯ กำหนดเท่านั้น — ต้องระบุเหตุผล/เลขที่หนังสืออนุมัติทุกครั้ง และบันทึกไว้ในประวัติการใช้งาน ทำรายการได้เฉพาะผู้ที่ยังไม่ประกาศผลสอบ (คำขอคืนเงินไปอนุมัติ/ยืนยันต่อที่หน้า "คืนเงิน")</p>
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px">
+        <label style="width:auto; margin:0">กรองตามรอบสอบ</label>
+        <select id="paidRoundFilter" style="width:auto" onchange="renderPaid()"></select>
+      </div>
+      <table>
+        <thead><tr><th>รหัสประจำตัวสอบ</th><th>เลขที่คำขอ</th><th>รอบสอบ</th><th>ชื่อสมาชิก</th><th>ชำระแล้ว</th><th>สถานะ</th><th></th></tr></thead>
+        <tbody id="rowsPaid"><tr><td colspan="7" class="empty-state">กำลังโหลด...</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="detailOverlay" class="overlay" style="display:none" onclick="if(event.target===this) closeDetail()">
+  <div class="overlay-card">
+    <button class="overlay-close" onclick="closeDetail()">✕</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div id="roundOverlay" class="overlay" style="display:none" onclick="if(event.target===this) closeRoundOverlay()">
+  <div class="overlay-card">
+    <button class="overlay-close" onclick="closeRoundOverlay()">✕</button>
+    <h2>เปลี่ยนรอบสอบ (กรณีพิเศษ)</h2>
+    <p id="roundOverlayInfo" style="font-size:13px; color:var(--muted)"></p>
+    <label>ย้ายไปรอบสอบ *</label>
+    <select id="newRoundSelect"></select>
+    <label>เหตุผล/เลขที่หนังสืออนุมัติของสภาฯ *</label>
+    <input type="text" id="roundChangeReason">
+    <button class="btn" style="width:auto; margin-top:12px" onclick="submitRoundChange()">ยืนยันเปลี่ยนรอบ</button>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+Auth.requireRole(["admin_super", "admin_staff"], "admin-login.html");
+document.getElementById('who').textContent = 'ผู้ใช้งาน: ' + Auth.getUsername();
+
+let allApps = [];
+let allPayments = [];
+let currentTab = 'เขียน';
+const currentApplicantType = () => currentTab === 'เขียน' ? 'สมัครสอบข้อเขียน' : 'สมัครสอบสัมภาษณ์';
+
+function docItem(docs, docType) {
+  const found = docs.find(d => d.doc_type === docType);
+  if (found) return `<div class="doc-item"><span>${docType}</span><a href="${found.url}" target="_blank">ดูเอกสาร</a></div>`;
+  return `<div class="doc-item missing"><span>${docType}</span><span>ไม่มีเอกสาร</span></div>`;
+}
+
+function fmtDate(iso) { return iso ? new Date(iso).toLocaleDateString('th-TH') : '-'; }
+function typeLabel(t) { return t === 'สมัครสอบข้อเขียน' ? 'สอบข้อเขียน' : 'สอบสัมภาษณ์'; }
+
+function switchTab(type) {
+  currentTab = type;
+  document.getElementById('tab_เขียน').classList.toggle('active', type === 'เขียน');
+  document.getElementById('tab_สัมภาษณ์').classList.toggle('active', type === 'สัมภาษณ์');
+  document.getElementById('selectAll').checked = false;
+  renderReview();
+  renderPay();
+  renderResult();
+  renderPaid();
+  updateBulkButtons();
+}
+
+const EXAM_HISTORY_LABELS_CLIENT = {
+  passed_subject1: 'เคยสอบผ่านวิชาหลักคิด ปรัชญา จริยธรรมทางสังคมสงเคราะห์แล้ว',
+  passed_subject2: 'เคยสอบผ่านวิชาการปฏิบัติงานสังคมสงเคราะห์แล้ว',
+  failed_both: 'เคยสอบข้อเขียนแล้วแต่ยังไม่ผ่านทั้ง 2 วิชา',
+  never: 'ไม่เคยสมัครสอบข้อเขียนมาก่อน'
+};
+
+function viewDetail(applicationId) {
+  const a = allApps.find(x => x.application_id === applicationId);
+  if (!a) return;
+  const d = JSON.parse(a.ref_data_json || '{}');
+  const docs = JSON.parse(a.documents_json || '[]');
+  let docsHtml = '';
+  if (a.applicant_type === 'สมัครสอบข้อเขียน') {
+    docsHtml = `${docItem(docs, 'สำเนาบัตรประชาชน')}${docItem(docs, 'รูปถ่าย')}${docItem(docs, 'สำเนาวุฒิการศึกษา')}`;
+  } else {
+    const cat = d.essay_category || 'เอกสารแสดงทักษะและทัศนคติ';
+    docsHtml = `${docItem(docs, cat + ' (PDF)')}${docItem(docs, cat + ' (Word)')}${docItem(docs, 'หลักฐานสอบผ่านข้อเขียน/ผลการศึกษาต่อเนื่อง (CE)')}`;
+  }
+  document.getElementById('detailBody').innerHTML = `
+    <h2>${typeLabel(a.applicant_type)} — ${a.application_id}</h2>
+    <p><span class="badge pending">${a.status}</span> • ค่าธรรมเนียม ${a.fee_amount} บาท${d.candidate_no ? ' • <b>รหัสประจำตัวสอบ:</b> ' + d.candidate_no : ''}</p>
+    <p><b>ชื่อผู้สมัคร:</b> ${d.name || '-'}</p>
+    <p><b>เลขที่สมาชิก:</b> ${a.member_no || '-'} • <b>วันที่ออกบัตร:</b> ${fmtDate(a.card_issued_at)} • <b>วันหมดอายุ:</b> ${fmtDate(a.membership_expire_date)}</p>
+    <p><b>ตำแหน่ง:</b> ${d.position || '-'} • <b>หน่วยงาน:</b> ${d.agency || '-'} • <b>โทร:</b> ${d.phone || '-'}</p>
+    <p><b>รอบสอบ:</b> ${d.round_label || '-'} • <b>รูปแบบ:</b> ${d.format || '-'}</p>
+    ${(() => {
+      const edu = a.member_education || d.education;
+      const w = a.member_work || {};
+      return '<p><b>สำเร็จการศึกษาจาก:</b> ' + (edu ? (edu.institute || '-') : '<span style="color:var(--warn)">ยังไม่มีข้อมูลในฐานข้อมูลสมาชิก</span>') +
+        (edu ? ' • <b>ปริญญาที่ได้รับ:</b> ' + (edu.degree || edu.level || '-') + ' • <b>ปีที่จบ พ.ศ.:</b> ' + (edu.year || '-') : '') + '</p>' +
+        '<p><b>สถานะการทำงาน:</b> ' + (w.work_status || '-') + ' • <b>ตำแหน่ง:</b> ' + (w.position || d.position || '-') +
+        ' • <b>หน่วยงาน:</b> ' + (w.agency || d.agency || '-') + (w.affiliation ? ' • <b>สังกัด:</b> ' + w.affiliation : '') + '</p>';
+    })()}
+    ${d.subjects ? '<p><b>วิชาที่สมัครสอบ:</b> ' + d.subjects.join(', ') + '</p>' : ''}
+    ${d.exam_history ? '<p><b>ประวัติการสอบ:</b> ' + (EXAM_HISTORY_LABELS_CLIENT[d.exam_history] || d.exam_history) + (d.exam_history_date ? ' (เมื่อวันที่ ' + fmtDate(d.exam_history_date) + ')' : '') + '</p>' : ''}
+    ${(d.round_changes || []).length ? '<p><b>ประวัติการเปลี่ยนรอบ:</b><br>' + d.round_changes.map(c => 'รอบ ' + c.from_round_label + ' → ' + c.to_round_label + ' (' + fmtDate(c.changed_at) + ' — ' + c.reason + ')').join('<br>') + '</p>' : ''}
+    ${d.essay_category ? '<p><b>ประเภทเอกสาร:</b> ' + d.essay_category + '</p>' : ''}
+    <h3>เอกสารประกอบ</h3>
+    <div class="doc-grid">${docsHtml}</div>
+    ${a.status === 'ไม่อนุมัติ' && a.reject_reason ? '<p style="color:var(--warn)"><b>เหตุผลไม่อนุมัติ:</b> ' + a.reject_reason + '</p>' : ''}
+    ${a.status === 'รอตรวจสอบ' ? `
+      <div class="detail-actions">
+        <button class="btn" onclick="closeDetail(); review('${a.application_id}','approve')">อนุมัติ</button>
+        <button class="btn secondary" onclick="closeDetail(); review('${a.application_id}','reject')">ไม่อนุมัติ</button>
+      </div>` : ''}
+  `;
+  document.getElementById('detailOverlay').style.display = 'flex';
+}
+function closeDetail() { document.getElementById('detailOverlay').style.display = 'none'; }
+
+function toggleSelectAll(checkbox) {
+  document.querySelectorAll('.review_cb').forEach(cb => { cb.checked = checkbox.checked; });
+  updateBulkButtons();
+}
+
+function updateBulkButtons() {
+  const n = document.querySelectorAll('.review_cb:checked').length;
+  document.getElementById('bulkApproveBtn').disabled = n === 0;
+  document.getElementById('bulkRejectBtn').disabled = n === 0;
+  document.getElementById('selectedCount').textContent = n ? ('เลือกแล้ว ' + n + ' รายการ') : '';
+}
+
+function renderReview() {
+  const tbody = document.getElementById('rowsReview');
+  const rows = allApps.filter(a => a.status === 'รอตรวจสอบ' && a.applicant_type === currentApplicantType());
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-state">ไม่มีคำขอค้างตรวจสอบ</td></tr>'; updateBulkButtons(); return; }
+  tbody.innerHTML = rows.map(a => {
+    const d = JSON.parse(a.ref_data_json || '{}');
+    return `
+      <tr>
+        <td><input type="checkbox" class="review_cb" value="${a.application_id}" onchange="updateBulkButtons()"></td>
+        <td>${a.member_photo_url ? `<img src="${toEmbeddableImageUrl(a.member_photo_url)}" style="width:32px; height:32px; object-fit:cover; border-radius:50%; border:1px solid var(--line)">` : '<span style="color:var(--muted); font-size:16px">👤</span>'}</td>
+        <td>${a.application_id}</td>
+        <td>${d.round_label || '-'}</td>
+        <td>${d.name || '-'}</td>
+        <td>${fmtDate(a.submitted_at)}</td>
+        <td>${a.fee_amount} บาท</td>
+        <td>
+          <button class="btn small secondary" onclick="viewDetail('${a.application_id}')">ดูรายละเอียด</button>
+          <button class="btn small" onclick="review('${a.application_id}','approve')">อนุมัติ</button>
+          <button class="btn small secondary" onclick="review('${a.application_id}','reject')">ไม่อนุมัติ</button>
+        </td>
+      </tr>`;
+  }).join('');
+  document.getElementById('selectAll').checked = false;
+  updateBulkButtons();
+}
+
+async function review(applicationId, decision) {
+  let reason = '';
+  if (decision === 'reject') {
+    reason = (await showPrompt('ระบุเหตุผลที่ไม่อนุมัติ:')) || '';
+    if (!reason) return;
+  }
+  try {
+    await apiCall('reviewExamApplication', { application_id: applicationId, decision, reason });
+    loadAll();
+  } catch (err) {
+    showToast('ดำเนินการไม่สำเร็จ: ' + err.message, 'error');
+  }
+}
+
+async function bulkReview(decision) {
+  const ids = Array.from(document.querySelectorAll('.review_cb:checked')).map(cb => cb.value);
+  if (!ids.length) return;
+  let reason = '';
+  if (decision === 'reject') {
+    reason = (await showPrompt('ระบุเหตุผลที่ไม่อนุมัติ (ใช้ร่วมกันทั้ง ' + ids.length + ' รายการ):')) || '';
+    if (!reason) return;
+  } else {
+    if (!(await showConfirm('ยืนยันอนุมัติใบสมัครที่เลือกทั้งหมด ' + ids.length + ' รายการ?'))) return;
+  }
+  try {
+    const res = await apiCall('bulkReviewExamApplications', { application_ids: ids, decision, reason });
+    if (res.failCount > 0) {
+      const failed = res.results.filter(r => !r.ok).map(r => r.application_id + ': ' + r.error).join('\n');
+      showToast('สำเร็จ ' + res.successCount + ' รายการ, ไม่สำเร็จ ' + res.failCount + ' รายการ', 'info');
+      console.warn('Bulk review failures:\n' + failed);
+    } else {
+      showToast('ดำเนินการสำเร็จทั้งหมด ' + res.successCount + ' รายการ', 'success');
+    }
+    loadAll();
+  } catch (err) {
+    showToast('ดำเนินการไม่สำเร็จ: ' + err.message, 'error');
+  }
+}
+
+function renderPay() {
+  const tbody = document.getElementById('rowsPay');
+  if (currentTab !== 'เขียน') { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">สอบสัมภาษณ์ไม่มีค่าธรรมเนียม</td></tr>'; return; }
+  const appIds = allApps.filter(a => a.applicant_type === 'สมัครสอบข้อเขียน').map(a => a.application_id);
+  const rows = allPayments.filter(pm => pm.ref_type === 'application' && pm.status === 'รอตรวจสอบ' && appIds.indexOf(pm.ref_id) !== -1);
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">ไม่มีรายการรอตรวจสอบสลิป</td></tr>'; return; }
+  tbody.innerHTML = rows.map(pm => {
+    const app = allApps.find(a => a.application_id === pm.ref_id);
+    const d = app ? JSON.parse(app.ref_data_json || '{}') : {};
+    return `
+      <tr>
+        <td>${pm.ref_id}</td>
+        <td>${d.round_label || '-'}</td>
+        <td>${pm.amount} บาท</td>
+        <td>${pm.slip_url ? `<a href="${pm.slip_url}" target="_blank">ดูสลิป</a>` : '-'}</td>
+        <td>
+          <button class="btn small" onclick="verifyPayment('${pm.payment_id}','approve')">ยืนยันชำระเงิน</button>
+          <button class="btn small secondary" onclick="verifyPayment('${pm.payment_id}','reject')">ปฏิเสธ</button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+async function verifyPayment(paymentId, decision) {
+  if (decision === 'approve' && !(await showConfirm('ยืนยันว่าตรวจสอบสลิปถูกต้อง?'))) return;
+  try {
+    await apiCall('verifyExamPayment', { payment_id: paymentId, decision });
+    showToast(decision === 'approve' ? 'ยืนยันการชำระเงินสำเร็จ' : 'ปฏิเสธรายการแล้ว', 'success');
+    loadAll();
+  } catch (err) {
+    showToast('ดำเนินการไม่สำเร็จ: ' + err.message, 'error');
+  }
+}
+
+function renderResult() {
+  const tbody = document.getElementById('rowsResult');
+  const rows = allApps.filter(a => a.status === 'รอผลสอบ' && a.applicant_type === currentApplicantType());
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">ไม่มีใบสมัครรอผลสอบ</td></tr>'; return; }
+  tbody.innerHTML = rows.map(a => {
+    const d = JSON.parse(a.ref_data_json || '{}');
+    return `
+      <tr>
+        <td>${a.application_id}</td>
+        <td>${d.candidate_no || '-'}</td>
+        <td>${d.round_label || '-'}</td>
+        <td>${d.name || '-'}</td>
+        <td>
+          <button class="btn small" onclick="recordResult('${a.application_id}', '${a.applicant_type}')">บันทึกผลสอบ</button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+async function recordResult(applicationId, applicantType) {
+  const app = allApps.find(a => a.application_id === applicationId);
+  const d = app ? JSON.parse(app.ref_data_json || '{}') : {};
+  let subject_results = null;
+  if (applicantType === 'สมัครสอบข้อเขียน' && d.subjects && d.subjects.length) {
+    subject_results = {};
+    for (const subj of d.subjects) {
+      const r = await showPrompt('ผลสอบวิชา "' + subj + '" — พิมพ์ "ผ่าน" หรือ "ไม่ผ่าน"');
+      if (!r) return;
+      subject_results[subj] = (r.trim() === 'ผ่าน') ? 'ผ่าน' : 'ไม่ผ่าน';
+    }
+  }
+  let result;
+  if (subject_results) {
+    result = Object.values(subject_results).every(v => v === 'ผ่าน') ? 'ผ่าน' : 'ไม่ผ่าน';
+    if (!(await showConfirm('สรุปผลรวม: ' + result + ' — ยืนยันบันทึกผลสอบ?'))) return;
+  } else {
+    const r = await showPrompt('ผลสอบสัมภาษณ์ — พิมพ์ "ผ่าน" หรือ "ไม่ผ่าน"');
+    if (!r) return;
+    result = (r.trim() === 'ผ่าน') ? 'ผ่าน' : 'ไม่ผ่าน';
+  }
+  try {
+    await apiCall('recordExamResult', { application_id: applicationId, result, subject_results });
+    showToast('บันทึกผลสอบสำเร็จ', 'success');
+    loadAll();
+  } catch (err) {
+    showToast('บันทึกผลสอบไม่สำเร็จ: ' + err.message, 'error');
+  }
+}
+
+
+// ----- จัดการผู้สมัครที่ชำระเงินแล้ว: ขอคืนเงิน / เปลี่ยนรอบสอบ (กรณีพิเศษ) -----
+let allRefunds = [];
+let allWrittenRounds = [];
+let changingAppId = null;
+
+function renderPaid() {
+  const panel = document.getElementById('paidPanel');
+  panel.style.display = currentTab === 'เขียน' ? 'block' : 'none';
+  if (currentTab !== 'เขียน') return;
+  const sel = document.getElementById('paidRoundFilter');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">ทุกรอบ</option>' + allWrittenRounds.map(r => `<option value="${r.round_id}">รอบ ${r.round_label}</option>`).join('');
+  sel.value = prev;
+  const paidMap = {};
+  allPayments.filter(pm => pm.ref_type === 'application' && ['ชำระแล้ว', 'คืนเงินแล้ว'].indexOf(pm.status) !== -1).forEach(pm => { paidMap[pm.ref_id] = pm; });
+  const rows = allApps.filter(a => a.applicant_type === 'สมัครสอบข้อเขียน' && paidMap[a.application_id] &&
+    (!sel.value || (a.round && a.round.round_id === sel.value)));
+  const tbody = document.getElementById('rowsPaid');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty-state">ไม่มีผู้สมัครที่ชำระเงินแล้ว</td></tr>'; return; }
+  tbody.innerHTML = rows.map(a => {
+    const d = JSON.parse(a.ref_data_json || '{}');
+    const pm = paidMap[a.application_id];
+    const refund = allRefunds.find(r => r.payment_id === pm.payment_id && ['รอตรวจสอบ', 'อนุมัติ'].indexOf(r.status) !== -1);
+    const changed = (d.round_changes || []).length ? ` <span style="color:var(--muted); font-size:12px">(เปลี่ยนรอบแล้ว ${(d.round_changes || []).length} ครั้ง)</span>` : '';
+    let actions = '';
+    if (a.status === 'รอผลสอบ' && !refund) {
+      actions = `<button class="btn small secondary" onclick="openRoundChange('${a.application_id}')">เปลี่ยนรอบ</button>
+                 <button class="btn small secondary" onclick="requestRefund('${a.application_id}', ${pm.amount})">ขอคืนเงิน</button>`;
+    } else if (refund) {
+      actions = `<span style="font-size:12px; color:var(--warn)">คำขอคืนเงิน: ${refund.status}</span>`;
+    }
+    return `
+      <tr>
+        <td>${d.candidate_no || '-'}</td>
+        <td>${a.application_id}</td>
+        <td>${d.round_label || '-'}${changed}</td>
+        <td>${d.name || '-'}</td>
+        <td>${pm.amount} บาท</td>
+        <td><span class="badge ${a.status === 'รอผลสอบ' ? 'pending' : 'warn'}">${a.status}</span></td>
+        <td>${actions}</td>
+      </tr>`;
+  }).join('');
+}
+
+async function requestRefund(applicationId, amount) {
+  const reason = ((await showPrompt('ขอคืนเงินค่าสมัครสอบ (เฉพาะกรณีพิเศษที่สภาฯ กำหนด)\nระบุเหตุผล/เลขที่หนังสืออนุมัติ:')) || '').trim();
+  if (!reason) return;
+  if (!(await showConfirm('ยืนยันส่งคำขอคืนเงิน ' + amount + ' บาท ของใบสมัคร ' + applicationId + '? (ต้องไปอนุมัติ/ยืนยันต่อที่หน้า "คืนเงิน" และเมื่อคืนเงินแล้วใบสมัครจะถูกยกเลิก)'))) return;
+  try {
+    const res = await apiCall('requestExamRefund', { application_id: applicationId, reason });
+    showToast('ส่งคำขอคืนเงินแล้ว เลขที่ ' + res.refund_id + ' — กรุณาไปอนุมัติที่หน้า "คืนเงิน"', 'success');
+    loadAll();
+  } catch (err) {
+    showToast('ดำเนินการไม่สำเร็จ: ' + err.message, 'error');
+  }
+}
+
+function openRoundChange(applicationId) {
+  const a = allApps.find(x => x.application_id === applicationId);
+  if (!a) return;
+  const d = JSON.parse(a.ref_data_json || '{}');
+  const options = allWrittenRounds.filter(r => r.round_id !== d.round_id && r.status !== 'เสร็จสิ้น');
+  if (!options.length) { showToast('ไม่มีรอบสอบข้อเขียนอื่นที่เปิดอยู่ให้ย้าย', 'info'); return; }
+  changingAppId = applicationId;
+  document.getElementById('roundOverlayInfo').textContent = (d.name || '') + ' — ใบสมัคร ' + applicationId + ' • รอบปัจจุบัน ' + (d.round_label || '-') + ' • รหัสประจำตัวสอบ ' + (d.candidate_no || '-') + ' (จะออกรหัสใหม่ตามรอบใหม่)';
+  document.getElementById('newRoundSelect').innerHTML = options.map(r => `<option value="${r.round_id}">รอบ ${r.round_label} (${r.status})</option>`).join('');
+  document.getElementById('roundChangeReason').value = '';
+  document.getElementById('roundOverlay').style.display = 'flex';
+}
+function closeRoundOverlay() { document.getElementById('roundOverlay').style.display = 'none'; changingAppId = null; }
+
+async function submitRoundChange() {
+  const reason = document.getElementById('roundChangeReason').value.trim();
+  const newRoundId = document.getElementById('newRoundSelect').value;
+  if (!reason) { showToast('กรุณาระบุเหตุผล/เลขที่หนังสืออนุมัติ', 'error'); return; }
+  try {
+    const res = await apiCall('changeExamRound', { application_id: changingAppId, new_round_id: newRoundId, reason });
+    showToast('เปลี่ยนเป็นรอบ ' + res.round_label + ' แล้ว รหัสประจำตัวสอบใหม่ ' + res.candidate_no, 'success');
+    closeRoundOverlay();
+    loadAll();
+  } catch (err) {
+    showToast('เปลี่ยนรอบไม่สำเร็จ: ' + err.message, 'error');
+  }
+}
+
+async function loadAll() {
+  try {
+    allApps = await apiCall('listExamApplications');
+    allPayments = await apiCall('listPayments');
+    allRefunds = await apiCall('listRefunds');
+    allWrittenRounds = await apiCall('listExamRounds', { exam_type: 'เขียน' });
+    renderPaid();
+    renderReview();
+    renderPay();
+    renderResult();
+  } catch (err) {
+    document.getElementById('rowsReview').innerHTML = `<tr><td colspan="8" class="empty-state">โหลดข้อมูลไม่สำเร็จ: ${err.message}</td></tr>`;
+  }
+}
+loadAll();
+</script>
+</body>
+</html>

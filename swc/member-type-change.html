@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เปลี่ยนประเภทสมาชิก</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><img src="logo.png" alt="ตราสภาฯ">สภาวิชาชีพฯ<br>พื้นที่สมาชิก</div>
+    <nav>
+      <a href="member-home.html">หน้าหลัก</a>
+      <a href="member-dashboard.html">ข้อมูลของฉัน</a>
+      <a href="member-apply.html" id="navApply">สมัครสมาชิก</a>
+      <a href="member-name-change.html" id="navNameChange">ขอเปลี่ยนชื่อ-นามสกุล</a>
+      <a href="member-type-change.html" id="navTypeChange" class="active">เปลี่ยนประเภทสมาชิก</a>
+      <a href="member-license.html" id="navLicense">ใบอนุญาตของฉัน</a>
+      <a href="member-exam-apply.html" id="navExamApply">สมัครสอบข้อเขียน/สัมภาษณ์</a>
+      <a href="member-card.html" id="navCard">บัตรสมาชิก</a>
+      <a href="member-certificate.html" id="navCertificate" style="display:none">ใบรับรองสมาชิกวิสามัญ</a>
+      <a href="member-welfare.html">สวัสดิการสมาชิก</a>
+      <a href="member-receipts.html">ใบเสร็จของฉัน</a>
+      <a href="pdpa-consent.html">ข้อมูลส่วนบุคคล (PDPA)</a>
+      <a href="#" onclick="changeMyPasswordFlow(); return false;">เปลี่ยนรหัสผ่าน</a>
+      <a href="#" onclick="Auth.clear(); location.href='index.html'; return false;">ออกจากระบบ</a>
+    </nav>
+    <div class="footer" id="who"></div>
+  </aside>
+
+  <main class="main">
+    <header><h1>เปลี่ยนสถานภาพสมทบเป็นสามัญ</h1></header>
+
+    <div style="display:flex; align-items:center; gap:10px; margin:-4px 0 8px">
+      <div id="tcPhoto" style="width:40px; height:40px; border-radius:50%; overflow:hidden; flex-shrink:0; background:var(--panel-2, #f2f2f2); display:flex; align-items:center; justify-content:center; font-size:20px">👤</div>
+      <span id="tcNameDisplay" style="color:var(--muted); font-size:14px"></span>
+    </div>
+
+    <div class="panel">
+      <h2>สถานะคำขอของฉัน</h2>
+      <div id="myRequests"><p class="empty-state">กำลังโหลด...</p></div>
+    </div>
+
+    <div class="panel" id="formPanel" style="display:none">
+      <h2>ยื่นคำขอเปลี่ยนสถานภาพ</h2>
+      <p style="color:var(--muted); font-size:13px">ระบบรองรับเฉพาะการเปลี่ยนจากสมาชิกสมทบเป็นสมาชิกสามัญเท่านั้น
+      ต้องแนบวุฒิการศึกษาและใบรับรองแพทย์ประกอบการพิจารณา</p>
+
+      <div id="error" class="error-box"></div>
+
+      <form id="form-typechange" onsubmit="return submitTypeChange(event)">
+        <p>เปลี่ยนสถานภาพจาก <b>สมทบ</b> เป็น <b>สามัญ</b></p>
+
+        <label>เลือกระยะเวลาสมาชิกภาพสามัญ * (ไม่มีค่าธรรมเนียมเปลี่ยนประเภทแยกต่างหาก คิดเป็นค่าบำรุงสมาชิกสามัญตามระยะเวลาที่เลือกเลย ไม่เก็บค่าแรกเข้าซ้ำ)</label>
+        <select id="tc_duration" onchange="updateTcFeeHint()"></select>
+        <p id="tc_feeHint" style="color:var(--muted); font-size:13px; margin-top:4px"></p>
+
+        <div class="doc-row"><label>วุฒิการศึกษา</label><input type="file" id="doc_education" accept=".pdf,.jpg,.jpeg,.png"></div>
+        <div class="doc-row"><label>ใบรับรองแพทย์</label><input type="file" id="doc_medical" accept=".pdf,.jpg,.jpeg,.png"></div>
+
+        <label style="margin-top:12px">ลงลายมือชื่อผู้ยื่นคำขอ * <span style="color:var(--muted); font-weight:400">(วาดด้วยเมาส์หรือนิ้วในกรอบด้านล่าง)</span></label>
+        <div class="signature-pad-wrap">
+          <canvas id="tcSignaturePad" class="signature-pad-canvas" width="420" height="160"></canvas>
+          <div class="signature-pad-actions">
+            <span>ลงชื่อในกรอบด้านบน</span>
+            <button type="button" class="btn small secondary" onclick="tcSigPad.clear()">ล้างลายเซ็น</button>
+          </div>
+        </div>
+
+        <button class="btn" type="submit" id="submitBtn" style="margin-top:16px">ส่งคำขอเปลี่ยนสถานภาพ</button>
+      </form>
+    </div>
+
+    <div class="panel" id="notEligibleNotice" style="display:none">
+      <p class="empty-state" id="notEligibleText"></p>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="api.js"></script>
+<script>
+Auth.requireRole(['member'], 'index.html');
+document.getElementById('who').textContent = 'ผู้ใช้งาน: ' + Auth.getUsername();
+
+function statusBadgeClass(status) {
+  if (status === 'เปลี่ยนประเภทสำเร็จ') return 'ok';
+  if (status === 'ไม่อนุมัติ') return 'warn';
+  return 'pending';
+}
+
+function renderPaySlipForm(a) {
+  return `
+    <div class="pay-box">
+      <p>ค่าธรรมเนียมเปลี่ยนสถานภาพ: <b>${a.fee_amount} บาท</b> — โอนเข้าบัญชี 021-0-15582-5 ธนาคารกรุงไทย ชื่อบัญชี "สภาวิชาชีพสังคมสงเคราะห์" หรือชำระผ่านช่องทางอื่นด้านล่าง แล้วแนบสลิป/หลักฐานการชำระเงิน</p>
+      <label>ช่องทางการชำระเงิน</label>
+      <select id="channel_${a.application_id}" onchange="onChannelChange('${a.application_id}', ${a.fee_amount})">
+        ${PAYMENT_CHANNELS_CLIENT.map(c => `<option value="${c}">${c}</option>`).join('')}
+      </select>
+      <div id="qrBox_${a.application_id}" style="display:none; text-align:center; margin:10px 0">
+        <div id="qr_${a.application_id}"></div>
+        <p style="color:var(--muted); font-size:12px">สแกนด้วยแอปธนาคารเพื่อชำระเงิน ${a.fee_amount} บาท แล้วแนบสลิปยืนยันด้านล่าง</p>
+      </div>
+      <input type="file" id="slip_${a.application_id}" accept=".pdf,.jpg,.jpeg,.png">
+      <button type="button" class="btn small" onclick="submitSlip('${a.application_id}')">แนบสลิป/หลักฐานการชำระเงิน</button>
+    </div>`;
+}
+
+const PAYMENT_CHANNELS_CLIENT = ['โอนเงินผ่านธนาคาร (ตรวจสอบสลิปด้วยมือ)', 'พร้อมเพย์ (QR PromptPay)', 'บัตรเครดิต/เดบิต', 'Mobile Banking', 'เคาน์เตอร์เซอร์วิส/Bill Payment'];
+
+async function onChannelChange(applicationId, amount) {
+  const channel = document.getElementById('channel_' + applicationId).value;
+  const qrBox = document.getElementById('qrBox_' + applicationId);
+  if (channel !== 'พร้อมเพย์ (QR PromptPay)') { qrBox.style.display = 'none'; return; }
+  try {
+    const cfg = await apiCall('getPromptPayConfig');
+    qrBox.style.display = 'block';
+    if (!cfg.promptPayId) {
+      document.getElementById('qr_' + applicationId).innerHTML = '<p style="color:var(--muted); font-size:13px">ยังไม่ได้ตั้งค่าเลขพร้อมเพย์ของสภาฯ ในระบบ กรุณาโอนเข้าบัญชีธนาคารแทน</p>';
+      return;
+    }
+    renderPromptPayQr('qr_' + applicationId, cfg.promptPayId, amount);
+  } catch (err) {
+    qrBox.style.display = 'block';
+    document.getElementById('qr_' + applicationId).innerHTML = '<p style="color:var(--warn); font-size:13px">สร้าง QR ไม่สำเร็จ: ' + err.message + '</p>';
+  }
+}
+
+async function submitSlip(applicationId) {
+  const input = document.getElementById('slip_' + applicationId);
+  if (!input.files[0]) { showToast('กรุณาเลือกไฟล์สลิปก่อน', 'info'); return; }
+  const channelSel = document.getElementById('channel_' + applicationId);
+  const channel = channelSel ? channelSel.value : 'โอนเงินผ่านธนาคาร (ตรวจสอบสลิปด้วยมือ)';
+  try {
+    const uploaded = await uploadDocument(input.files[0], 'สลิปการโอนเงิน');
+    await apiCall('submitPaymentSlip', { application_id: applicationId, slip_url: uploaded.url, method: 'โอนเงิน', channel });
+    showToast('แนบสลิปสำเร็จ กรุณารอเจ้าหน้าที่ตรวจสอบ', 'success');    loadAll();
+  } catch (err) {
+    showToast('แนบสลิปไม่สำเร็จ: ' + err.message, 'error');  }
+}
+
+let hasPendingRequest = false;
+
+async function loadMyRequests() {
+  const el = document.getElementById('myRequests');
+  try {
+    const apps = (await apiCall('myApplications')).filter(a => a.applicant_type === 'เปลี่ยนประเภท');
+    hasPendingRequest = apps.some(a => ['รอตรวจสอบ', 'รอชำระเงิน'].indexOf(a.status) !== -1);
+    if (!apps.length) { el.innerHTML = '<p class="empty-state">ยังไม่เคยยื่นคำขอเปลี่ยนสถานภาพ</p>'; return; }
+    el.innerHTML = apps.map(a => {
+      const d = JSON.parse(a.ref_data_json || '{}');
+      return `
+        <div class="app-status-card">
+          <div>
+            <b>${d.from_type} → ${d.to_type}</b> — เลขที่คำขอ ${a.application_id}<br>
+            <span style="color:var(--muted); font-size:13px">ยื่นเมื่อ ${new Date(a.submitted_at).toLocaleDateString('th-TH')}</span>
+          </div>
+          <span class="badge ${statusBadgeClass(a.status)}">${a.status}</span>
+          ${a.status === 'ไม่อนุมัติ' && a.reject_reason ? '<p style="color:var(--warn); font-size:13px">เหตุผล: ' + a.reject_reason + '</p>' : ''}
+          ${a.status === 'รอชำระเงิน' ? renderPaySlipForm(a) : ''}
+        </div>`;
+    }).join('');
+  } catch (err) {
+    el.innerHTML = '<p class="empty-state">โหลดข้อมูลไม่สำเร็จ: ' + err.message + '</p>';
+  }
+}
+
+const ORDINARY_FEE_TABLE_CLIENT = { '1': 200, '5': 1000, 'lifetime': 2000 };
+const LIFETIME_MIN_AGE_CLIENT = 65;
+
+function populateTcDuration(dob) {
+  let age = null;
+  if (dob) {
+    const d = new Date(dob), now = new Date();
+    age = now.getFullYear() - d.getFullYear();
+    const m = now.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+  }
+  const opts = ['1', '5'];
+  if (age !== null && age >= LIFETIME_MIN_AGE_CLIENT) opts.push('lifetime');
+  const labels = { '1': '1 ปี', '5': '5 ปี', 'lifetime': 'ตลอดชีพ (อายุ ' + LIFETIME_MIN_AGE_CLIENT + ' ปีขึ้นไป)' };
+  document.getElementById('tc_duration').innerHTML = opts.map(d => `<option value="${d}">${labels[d]} — ${ORDINARY_FEE_TABLE_CLIENT[d].toLocaleString()} บาท</option>`).join('');
+  updateTcFeeHint();
+}
+
+function updateTcFeeHint() {
+  const duration = document.getElementById('tc_duration').value;
+  document.getElementById('tc_feeHint').textContent = 'ค่าธรรมเนียม ' + (ORDINARY_FEE_TABLE_CLIENT[duration] || 0).toLocaleString() + ' บาท (ไม่มีค่าแรกเข้า)';
+}
+
+async function loadProfile() {
+  try {
+    const profile = await apiCall('getMyProfile');
+    updateNavVisibility(profile);
+    if (profile.profile_kind !== 'organization') {
+      document.getElementById('tcNameDisplay').textContent =
+        [profile.prefix_th, profile.first_name_th, profile.last_name_th].filter(Boolean).join(' ');
+      if (profile.photo_url) {
+        document.getElementById('tcPhoto').innerHTML = `<img src="${toEmbeddableImageUrl(profile.photo_url)}" style="width:100%; height:100%; object-fit:cover">`;
+      }
+    }
+    if (profile.profile_kind === 'organization') {
+      showNotice('เมนูนี้ใช้สำหรับสมาชิกบุคคลเท่านั้น');
+      return;
+    }
+    if (profile.member_type === 'สามัญ') {
+      const el = document.getElementById('navTypeChange');
+      if (el) el.style.display = 'none';
+    }
+    if (profile.member_type !== 'สมทบ') {
+      showNotice('บัญชีนี้เป็นสมาชิก' + profile.member_type + 'อยู่แล้ว — ระบบรองรับเฉพาะการเปลี่ยนจากสมาชิกสมทบเป็นสมาชิกสามัญเท่านั้น จึงไม่มีคำขอให้ยื่นสำหรับบัญชีนี้');
+      return;
+    }
+    if (hasPendingRequest) {
+      showNotice('มีคำขอเปลี่ยนสถานภาพที่ยังไม่เสร็จสิ้นอยู่แล้ว ดูสถานะได้ด้านบน');
+      return;
+    }
+    document.getElementById('formPanel').style.display = 'block';
+    populateTcDuration(profile.dob);
+  } catch (err) {
+    const navTypeChange = document.getElementById('navTypeChange');
+    if (navTypeChange) navTypeChange.style.display = 'none';
+    showNotice('ยังไม่พบข้อมูลสมาชิกของบัญชีนี้ — ต้องเป็นสมาชิกก่อนจึงจะยื่นคำขอเปลี่ยนสถานภาพได้');
+  }
+}
+
+function showNotice(text) {
+  document.getElementById('notEligibleText').textContent = text;
+  document.getElementById('notEligibleNotice').style.display = 'block';
+  document.getElementById('formPanel').style.display = 'none';
+}
+
+async function submitTypeChange(e) {
+  e.preventDefault();
+  if (tcSigPad.isEmpty()) {
+    document.getElementById('error').textContent = 'กรุณาลงลายมือชื่อผู้ยื่นคำขอในกรอบลายเซ็นก่อนส่งคำขอ';
+    document.getElementById('error').style.display = 'block';
+    return;
+  }
+  const btn = document.getElementById('submitBtn');
+  const errBox = document.getElementById('error');
+  errBox.style.display = 'none';
+  btn.disabled = true; btn.textContent = 'กำลังส่ง...';
+  try {
+    const documents = [];
+    const eduFile = document.getElementById('doc_education').files[0];
+    const medFile = document.getElementById('doc_medical').files[0];
+    if (eduFile) documents.push(await uploadDocument(eduFile, 'วุฒิการศึกษา'));
+    if (medFile) documents.push(await uploadDocument(medFile, 'ใบรับรองแพทย์'));
+    const sigFile = await tcSigPad.toFile('signature_' + Date.now() + '.png');
+    documents.push(await uploadDocument(sigFile, 'ลายมือชื่อผู้ยื่นคำขอ (ดิจิทัล)'));
+
+    const res = await apiCall('submitTypeChange', { documents, duration: document.getElementById('tc_duration').value });
+    showToast('ส่งคำขอเปลี่ยนสถานภาพสำเร็จ เลขที่คำขอ ' + res.application_id + '\nกรุณารอเจ้าหน้าที่ตรวจสอบ', 'success');    window.location.reload();
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'ส่งคำขอเปลี่ยนสถานภาพ';
+  }
+  return false;
+}
+
+async function loadAll() {
+  await loadMyRequests();
+  await loadProfile();
+}
+loadAll();
+let tcSigPad = createSignaturePad('tcSignaturePad');
+</script>
+</body>
+</html>

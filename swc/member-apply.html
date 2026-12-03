@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สมัครสมาชิก</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><img src="logo.png" alt="ตราสภาฯ">สภาวิชาชีพฯ<br>พื้นที่สมาชิก</div>
+    <nav>
+      <a href="member-home.html">หน้าหลัก</a>
+      <a href="member-dashboard.html">ข้อมูลของฉัน</a>
+      <a href="member-apply.html" id="navApply" class="active">สมัครสมาชิก</a>
+      <a href="member-name-change.html" id="navNameChange">ขอเปลี่ยนชื่อ-นามสกุล</a>
+      <a href="member-type-change.html" id="navTypeChange">เปลี่ยนประเภทสมาชิก</a>
+      <a href="member-license.html" id="navLicense">ใบอนุญาตของฉัน</a>
+      <a href="member-exam-apply.html" id="navExamApply">สมัครสอบข้อเขียน/สัมภาษณ์</a>
+      <a href="member-card.html" id="navCard">บัตรสมาชิก</a>
+      <a href="member-certificate.html" id="navCertificate" style="display:none">ใบรับรองสมาชิกวิสามัญ</a>
+      <a href="member-welfare.html">สวัสดิการสมาชิก</a>
+      <a href="member-receipts.html">ใบเสร็จของฉัน</a>
+      <a href="pdpa-consent.html">ข้อมูลส่วนบุคคล (PDPA)</a>
+      <a href="#" onclick="changeMyPasswordFlow(); return false;">เปลี่ยนรหัสผ่าน</a>
+      <a href="#" onclick="Auth.clear(); location.href='index.html'; return false;">ออกจากระบบ</a>
+    </nav>
+    <div class="footer" id="who"></div>
+  </aside>
+
+  <main class="main">
+    <header><h1>สมัครสมาชิก</h1></header>
+
+    <!-- สถานะคำขอของฉัน -->
+    <div class="panel">
+      <h2>สถานะคำขอของฉัน</h2>
+      <div id="myApps"><p class="empty-state">กำลังโหลด...</p></div>
+    </div>
+
+    <!-- แบบฟอร์มสมัครใหม่ -->
+    <div class="panel" id="newApplicationPanel">
+      <h2>ยื่นใบสมัครใหม่</h2>
+      <div id="typePicker">
+        <label>เลือกประเภทที่ต้องการสมัคร</label>
+        <div class="type-choice">
+          <button type="button" class="type-btn" data-type="สามัญ" onclick="pickType('สามัญ')">สมาชิกสามัญ</button>
+          <button type="button" class="type-btn" data-type="สมทบ" onclick="pickType('สมทบ')">สมาชิกสมทบ</button>
+          <button type="button" class="type-btn" data-type="วิสามัญ" onclick="pickType('วิสามัญ')">สมาชิกวิสามัญ (องค์กร)</button>
+        </div>
+      </div>
+
+      <div id="error" class="error-box"></div>
+
+      <!-- ฟอร์มบุคคล: สามัญ / สมทบ -->
+      <form id="form-individual" style="display:none" onsubmit="return submitIndividual(event)">
+        <p class="form-type-tag" id="individualTypeTag"></p>
+        <div class="panel" style="margin:12px 0">
+          <label>เลือกระยะเวลาสมาชิกภาพ *</label>
+          <select id="i_duration" onchange="updateFeeHint('individual')"></select>
+          <p id="i_feeHint" style="color:var(--muted); font-size:13px; margin-top:4px"></p>
+        </div>
+
+        <fieldset>
+          <legend>1) ข้อมูลส่วนบุคคล</legend>
+          <div class="grid-2">
+            <div><label>เลขประจำตัวประชาชน *</label><input type="text" id="i_national_id" pattern="[0-9]{13}" required></div>
+            <div><label>วันเดือนปีเกิด *</label><input type="date" id="i_dob" required oninput="updateAge()"></div>
+            <div><label>เพศ</label>
+              <select id="i_gender">
+                <option value="ชาย">ชาย</option>
+                <option value="หญิง">หญิง</option>
+                <option value="LGBTQ+">LGBTQ+</option>
+                <option value="ไม่ระบุ" selected>ไม่ระบุ</option>
+              </select>
+            </div>
+            <div><label>คำนำหน้า (ไทย) *</label><input type="text" id="i_prefix_th" required></div>
+            <div><label>คำนำหน้า (อังกฤษ)</label><input type="text" id="i_prefix_en"></div>
+            <div><label>ชื่อ (ไทย) *</label><input type="text" id="i_first_name_th" required></div>
+            <div><label>นามสกุล (ไทย) *</label><input type="text" id="i_last_name_th" required></div>
+            <div><label>ชื่อ (อังกฤษ)</label><input type="text" id="i_first_name_en"></div>
+            <div><label>นามสกุล (อังกฤษ)</label><input type="text" id="i_last_name_en"></div>
+            <div><label>อายุ (คำนวณอัตโนมัติ)</label><input type="text" id="i_age" disabled></div>
+            <div><label>ศาสนา</label>
+              <select id="i_religion" onchange="toggleOtherInput('i_religion')">
+                <option value="">— เลือก —</option>
+                <option value="พุทธ">พุทธ</option>
+                <option value="อิสลาม">อิสลาม</option>
+                <option value="คริสต์">คริสต์</option>
+                <option value="ฮินดู">ฮินดู</option>
+                <option value="ซิกข์">ซิกข์</option>
+                <option value="ไม่ระบุ">ไม่ระบุ</option>
+                <option value="อื่นๆ (ระบุ)">อื่นๆ (ระบุ)</option>
+              </select>
+              <input type="text" id="i_religion_other" placeholder="ระบุ..." style="margin-top:6px; display:none">
+            </div>
+            <div><label>เชื้อชาติ</label>
+              <select id="i_ethnicity" onchange="toggleOtherInput('i_ethnicity')">
+                <option value="">— เลือก —</option>
+                <option value="ไทย">ไทย</option>
+                <option value="จีน">จีน</option>
+                <option value="ลาว">ลาว</option>
+                <option value="เขมร">เขมร</option>
+                <option value="มอญ">มอญ</option>
+                <option value="กะเหรี่ยง">กะเหรี่ยง</option>
+                <option value="ม้ง">ม้ง</option>
+                <option value="อื่นๆ (ระบุ)">อื่นๆ (ระบุ)</option>
+              </select>
+              <input type="text" id="i_ethnicity_other" placeholder="ระบุ..." style="margin-top:6px; display:none">
+            </div>
+            <div><label>สัญชาติ</label>
+              <select id="i_nationality" onchange="toggleOtherInput('i_nationality')">
+                <option value="ไทย" selected>ไทย</option>
+                <option value="พม่า">พม่า</option>
+                <option value="ลาว">ลาว</option>
+                <option value="กัมพูชา">กัมพูชา</option>
+                <option value="เวียดนาม">เวียดนาม</option>
+                <option value="จีน">จีน</option>
+                <option value="อื่นๆ (ระบุ)">อื่นๆ (ระบุ)</option>
+              </select>
+              <input type="text" id="i_nationality_other" placeholder="ระบุ..." style="margin-top:6px; display:none">
+            </div>
+            <div><label>เบอร์โทรศัพท์ *</label><input type="tel" id="i_phone" required></div>
+            <div><label>อีเมล *</label><input type="email" id="i_email" required></div>
+            <div><label>Line ID</label><input type="text" id="i_line_id"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2) ที่อยู่ปัจจุบัน</legend>
+          <div class="grid-2">
+            <div><label>บ้านเลขที่</label><input type="text" id="i_cur_house_no" oninput="copyCurrentToRegistered()"></div>
+            <div><label>หมู่ที่</label><input type="text" id="i_cur_moo" oninput="copyCurrentToRegistered()"></div>
+            <div><label>หมู่บ้าน/คอนโด/อาคาร</label><input type="text" id="i_cur_building" oninput="copyCurrentToRegistered()"></div>
+            <div><label>ซอย</label><input type="text" id="i_cur_soi" oninput="copyCurrentToRegistered()"></div>
+            <div><label>ถนน</label><input type="text" id="i_cur_road" oninput="copyCurrentToRegistered()"></div>
+            <div><label>แขวง/ตำบล</label><select id="i_cur_subdistrict" onchange="copyCurrentToRegistered()"></select></div>
+            <div><label>เขต/อำเภอ</label><select id="i_cur_district" onchange="copyCurrentToRegistered()"></select></div>
+            <div><label>จังหวัด</label><select id="i_cur_province" onchange="copyCurrentToRegistered()"></select></div>
+            <div><label>รหัสไปรษณีย์</label><input type="text" id="i_cur_zipcode" readonly oninput="copyCurrentToRegistered()"></div>
+          </div>
+          <label style="margin-top:8px"><input type="checkbox" id="sameAsRegistered" onchange="copyCurrentToRegistered()" style="width:auto; display:inline-block; margin-right:6px">
+            ที่อยู่ตามทะเบียนราษฎร์เป็นที่อยู่เดียวกัน</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>3) ที่อยู่ตามทะเบียนราษฎร์</legend>
+          <div class="grid-2">
+            <div><label>บ้านเลขที่</label><input type="text" id="i_reg_house_no"></div>
+            <div><label>หมู่ที่</label><input type="text" id="i_reg_moo"></div>
+            <div><label>หมู่บ้าน/คอนโด/อาคาร</label><input type="text" id="i_reg_building"></div>
+            <div><label>ซอย</label><input type="text" id="i_reg_soi"></div>
+            <div><label>ถนน</label><input type="text" id="i_reg_road"></div>
+            <div><label>แขวง/ตำบล</label><select id="i_reg_subdistrict"></select></div>
+            <div><label>เขต/อำเภอ</label><select id="i_reg_district"></select></div>
+            <div><label>จังหวัด</label><select id="i_reg_province"></select></div>
+            <div><label>รหัสไปรษณีย์</label><input type="text" id="i_reg_zipcode" readonly></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>4) ข้อมูลการศึกษา</legend>
+          <div id="eduRows"></div>
+          <button type="button" class="btn small secondary" onclick="addEduRow()">+ เพิ่มรายการการศึกษา</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>5) ข้อมูลการทำงาน</legend>
+          <div class="grid-2">
+            <div><label>สถานะการทำงาน</label>
+              <select id="i_work_status">
+                <option value="ปฏิบัติงาน">ปฏิบัติงาน</option>
+                <option value="ว่างงาน">ว่างงาน</option>
+                <option value="เกษียณอายุ">เกษียณอายุ</option>
+              </select>
+            </div>
+            <div><label>ตำแหน่ง</label>
+              <select id="i_position" onchange="toggleOtherInput('i_position')">
+                <option value="">— เลือก —</option>
+                <option value="นักสังคมสงเคราะห์">นักสังคมสงเคราะห์</option>
+                <option value="นักสังคมสงเคราะห์ปฏิบัติการ">นักสังคมสงเคราะห์ปฏิบัติการ</option>
+                <option value="นักสังคมสงเคราะห์ชำนาญการ">นักสังคมสงเคราะห์ชำนาญการ</option>
+                <option value="นักสังคมสงเคราะห์ชำนาญการพิเศษ">นักสังคมสงเคราะห์ชำนาญการพิเศษ</option>
+                <option value="นักสังคมสงเคราะห์เชี่ยวชาญ">นักสังคมสงเคราะห์เชี่ยวชาญ</option>
+                <option value="นักสังคมสงเคราะห์ผู้ทรงคุณวุฒิ">นักสังคมสงเคราะห์ผู้ทรงคุณวุฒิ</option>
+                <option value="ผู้ช่วยนักสังคมสงเคราะห์">ผู้ช่วยนักสังคมสงเคราะห์</option>
+                <option value="อื่นๆ (ระบุ)">อื่นๆ (ระบุ)</option>
+              </select>
+              <input type="text" id="i_position_other" placeholder="ระบุ..." style="margin-top:6px; display:none">
+            </div>
+            <div><label>สังกัด</label><select id="i_affiliation"></select></div>
+            <div><label>หน่วยงาน</label>
+              <select id="i_agency" onchange="toggleOtherInput('i_agency')">
+                <option value="">— เลือกสังกัดก่อน —</option>
+              </select>
+              <input type="text" id="i_agency_other" placeholder="ระบุ..." style="margin-top:6px; display:none">
+            </div>
+            <div><label>จังหวัดที่ปฏิบัติงาน</label><select id="i_work_province"><option value="">— เลือกจังหวัด —</option></select></div>
+            <div><label>ความเชี่ยวชาญด้านสังคมสงเคราะห์</label><input type="text" id="i_expertise"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>6) ข้อมูลสถานที่ทำงาน</legend>
+          <div class="grid-2">
+            <div><label>ชื่อหน่วยงาน</label><input type="text" id="i_workplace_name"></div>
+            <div><label>บ้านเลขที่</label><input type="text" id="i_wp_house_no"></div>
+            <div><label>อาคาร</label><input type="text" id="i_wp_building"></div>
+            <div><label>ชั้น</label><input type="text" id="i_wp_floor"></div>
+            <div><label>หมู่</label><input type="text" id="i_wp_moo"></div>
+            <div><label>ซอย</label><input type="text" id="i_wp_soi"></div>
+            <div><label>ถนน</label><input type="text" id="i_wp_road"></div>
+            <div><label>แขวง/ตำบล</label><select id="i_wp_subdistrict"></select></div>
+            <div><label>เขต/อำเภอ</label><select id="i_wp_district"></select></div>
+            <div><label>จังหวัด</label><select id="i_wp_province"></select></div>
+            <div><label>รหัสไปรษณีย์</label><input type="text" id="i_wp_zipcode" readonly></div>
+            <div><label>อีเมลหน่วยงาน</label><input type="email" id="i_wp_email"></div>
+            <div><label>เบอร์โทรศัพท์หน่วยงาน</label><input type="tel" id="i_wp_phone"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>7) ที่อยู่สำหรับจัดส่งเอกสาร</legend>
+          <label>เลือกใช้ที่อยู่</label>
+          <select id="i_mailing_type">
+            <option value="ที่อยู่ปัจจุบัน">ที่อยู่ปัจจุบัน</option>
+            <option value="ที่อยู่ตามทะเบียนราษฎร์">ที่อยู่ตามทะเบียนราษฎร์</option>
+            <option value="ที่อยู่สถานที่ทำงาน">ที่อยู่สถานที่ทำงาน</option>
+          </select>
+          <div class="grid-2">
+            <div><label>ชื่อ-นามสกุลผู้รับ</label><input type="text" id="i_mail_name"></div>
+            <div><label>เบอร์โทรศัพท์ผู้รับ</label><input type="tel" id="i_mail_phone"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>8) เอกสารแนบ (PDF, JPG, JPEG, PNG)</legend>
+          <div class="doc-row"><label>สำเนาบัตรประชาชน</label><input type="file" id="doc_national_id" accept=".pdf,.jpg,.jpeg,.png"></div>
+          <div class="doc-row"><label>รูปถ่ายสมาชิก</label><input type="file" id="doc_photo" accept=".jpg,.jpeg,.png"></div>
+          <div class="doc-row"><label>วุฒิการศึกษา</label><input type="file" id="doc_education" accept=".pdf,.jpg,.jpeg,.png"></div>
+          <div class="doc-row"><label>ใบรับรองแพทย์</label><input type="file" id="doc_medical" accept=".pdf,.jpg,.jpeg,.png"></div>
+          <div class="doc-row"><label>เอกสารอื่นๆ (ถ้ามี)</label><input type="file" id="doc_other" accept=".pdf,.jpg,.jpeg,.png"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>9) ลงลายมือชื่อผู้สมัคร</legend>
+          <label>ลงลายมือชื่อผู้สมัคร * <span style="color:var(--muted); font-weight:400">(วาดด้วยเมาส์หรือนิ้วในกรอบด้านล่าง)</span></label>
+          <div class="signature-pad-wrap">
+            <canvas id="indivSignaturePad" class="signature-pad-canvas" width="420" height="160"></canvas>
+            <div class="signature-pad-actions">
+              <span>ลงชื่อในกรอบด้านบน</span>
+              <button type="button" class="btn small secondary" onclick="indivSigPad.clear()">ล้างลายเซ็น</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <button class="btn" type="submit" id="submitIndividualBtn">ส่งใบสมัคร</button>
+        <button type="button" class="btn secondary" onclick="cancelForm()">ยกเลิก</button>
+      </form>
+
+      <!-- ฟอร์มองค์กร: วิสามัญ (Multi-step) -->
+      <div id="form-org" style="display:none">
+        <div class="panel" style="margin-bottom:12px">
+          <label>เลือกระยะเวลาสมาชิกภาพ *</label>
+          <select id="org_duration" onchange="updateFeeHint('org')"></select>
+          <p id="org_feeHint" style="color:var(--muted); font-size:13px; margin-top:4px"></p>
+        </div>
+        <div class="stepper-track">
+          <span class="step-dot active" data-step="1">1</span>
+          <span class="step-dot" data-step="2">2</span>
+          <span class="step-dot" data-step="3">3</span>
+          <span class="step-dot" data-step="4">4</span>
+          <span class="step-dot" data-step="5">5</span>
+        </div>
+
+        <div class="org-step" data-step="1">
+          <fieldset>
+            <legend>1) ข้อมูลองค์กร</legend>
+            <div class="grid-2">
+              <div><label>ชื่อองค์กร (ไทย) *</label><input type="text" id="o_org_name_th" required></div>
+              <div><label>ชื่อองค์กร (อังกฤษ)</label><input type="text" id="o_org_name_en"></div>
+              <div><label>เลขทะเบียนนิติบุคคล (ถ้ามี)</label><input type="text" id="o_juristic_no"></div>
+              <div><label>เลขประจำตัวผู้เสียภาษี (ถ้ามี)</label><input type="text" id="o_tax_id"></div>
+              <div><label>วันที่ก่อตั้ง</label><input type="date" id="o_founded_date"></div>
+            </div>
+            <label>ประเภทขององค์กร *</label>
+            <div class="doc-row">
+              <label style="width:auto; display:inline-flex; align-items:center; gap:6px; margin-right:20px"><input type="radio" name="o_org_type" value="องค์กรภาครัฐ" style="width:auto" required> องค์กรภาครัฐ</label>
+              <label style="width:auto; display:inline-flex; align-items:center; gap:6px"><input type="radio" name="o_org_type" value="องค์กรภาคเอกชน" style="width:auto"> องค์กรภาคเอกชน</label>
+            </div>
+            <label style="margin-top:10px">เป้าหมายและกิจกรรมขององค์กร * (เลือกได้มากกว่า 1 ข้อ)</label>
+            <div class="doc-row" style="flex-direction:column; align-items:flex-start; gap:8px">
+              <label style="width:auto; display:flex; align-items:flex-start; gap:6px"><input type="checkbox" class="o_purpose_cb" value="ป้องกันแก้ไขปัญหาให้แก่บุคคล ครอบครัว กลุ่มคนหรือชุมชน ให้กระทำหน้าที่ทางสังคมและดำรงชีวิตได้อย่างปกติสุข" style="width:auto; margin-top:3px"> ป้องกันแก้ไขปัญหาให้แก่บุคคล ครอบครัว กลุ่มคนหรือชุมชน ให้กระทำหน้าที่ทางสังคมและดำรงชีวิตได้อย่างปกติสุข</label>
+              <label style="width:auto; display:flex; align-items:flex-start; gap:6px"><input type="checkbox" class="o_purpose_cb" value="ให้ความช่วยเหลือทางสังคมหรือบริการทางสังคม" style="width:auto; margin-top:3px"> ให้ความช่วยเหลือทางสังคมหรือบริการทางสังคม</label>
+              <label style="width:auto; display:flex; align-items:flex-start; gap:6px"><input type="checkbox" class="o_purpose_cb" value="คุ้มครองสิทธิ ให้คำปรึกษาแนะนำ ส่งเสริม และการสนับสนุนเด็ก เยาวชน สตรี ผู้สูงอายุ คนพิการ และผู้ด้อยโอกาสในสังคม" style="width:auto; margin-top:3px"> คุ้มครองสิทธิ ให้คำปรึกษาแนะนำ ส่งเสริม และการสนับสนุนเด็ก เยาวชน สตรี ผู้สูงอายุ คนพิการ และผู้ด้อยโอกาสในสังคม</label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="org-step" data-step="2" style="display:none">
+          <fieldset>
+            <legend>2) ข้อมูลผู้แทนองค์กร</legend>
+            <p style="color:var(--muted); font-size:13px">ข้าพเจ้าในฐานะผู้บริหารขององค์กรมีความประสงค์สมัครเป็นสมาชิกวิสามัญสภาวิชาชีพสังคมสงเคราะห์ โดยมีคุณสมบัติตามมาตรา 12 แห่งพระราชบัญญัติวิชาชีพสังคมสงเคราะห์ พ.ศ. 2556</p>
+            <div class="grid-2">
+              <div><label>คำนำหน้า *</label><input type="text" id="o_rep_prefix" required></div>
+              <div><label>ชื่อ-นามสกุล *</label><input type="text" id="o_rep_name" required></div>
+              <div><label>วันเกิด</label><input type="date" id="o_rep_dob"></div>
+              <div><label>เชื้อชาติ</label>
+                <select id="o_rep_ethnicity" onchange="toggleOtherInput('o_rep_ethnicity')">
+                  <option value="ไทย" selected>ไทย</option>
+                  <option value="จีน">จีน</option>
+                  <option value="ลาว">ลาว</option>
+                  <option value="เขมร">เขมร</option>
+                  <option value="มอญ">มอญ</option>
+                  <option value="กะเหรี่ยง">กะเหรี่ยง</option>
+                  <option value="ม้ง">ม้ง</option>
+                  <option value="อื่นๆ (ระบุ)">อื่นๆ (ระบุ)</option>
+                </select>
+                <input type="text" id="o_rep_ethnicity_other" placeholder="ระบุ..." style="margin-top:6px; display:none">
+              </div>
+              <div><label>สัญชาติ</label>
+                <select id="o_rep_nationality" onchange="toggleOtherInput('o_rep_nationality')">
+                  <option value="ไทย" selected>ไทย</option>
+                  <option value="พม่า">พม่า</option>
+                  <option value="ลาว">ลาว</option>
+                  <option value="กัมพูชา">กัมพูชา</option>
+                  <option value="เวียดนาม">เวียดนาม</option>
+                  <option value="จีน">จีน</option>
+                  <option value="อื่นๆ (ระบุ)">อื่นๆ (ระบุ)</option>
+                </select>
+                <input type="text" id="o_rep_nationality_other" placeholder="ระบุ..." style="margin-top:6px; display:none">
+              </div>
+              <div><label>ศาสนา</label>
+                <select id="o_rep_religion" onchange="toggleOtherInput('o_rep_religion')">
+                  <option value="">— เลือก —</option>
+                  <option value="พุทธ">พุทธ</option>
+                  <option value="อิสลาม">อิสลาม</option>
+                  <option value="คริสต์">คริสต์</option>
+                  <option value="ฮินดู">ฮินดู</option>
+                  <option value="ซิกข์">ซิกข์</option>
+                  <option value="ไม่ระบุ">ไม่ระบุ</option>
+                  <option value="อื่นๆ (ระบุ)">อื่นๆ (ระบุ)</option>
+                </select>
+                <input type="text" id="o_rep_religion_other" placeholder="ระบุ..." style="margin-top:6px; display:none">
+              </div>
+              <div><label>สถานภาพการสมรส</label>
+                <select id="o_rep_marital_status">
+                  <option value="โสด">โสด</option>
+                  <option value="สมรส">สมรส</option>
+                  <option value="หม้าย">หม้าย</option>
+                  <option value="หย่าร้าง">หย่าร้าง</option>
+                </select>
+              </div>
+              <div><label>ตำแหน่ง *</label><input type="text" id="o_rep_position" required></div>
+              <div><label>เลขประจำตัวประชาชน *</label><input type="text" id="o_rep_national_id" pattern="[0-9]{13}" required></div>
+              <div><label>เบอร์มือถือ *</label><input type="tel" id="o_rep_phone" required></div>
+              <div><label>เบอร์โทรศัพท์ (ถ้ามี)</label><input type="tel" id="o_rep_phone2"></div>
+              <div><label>อีเมล *</label><input type="email" id="o_rep_email" required></div>
+              <div><label>Line ID (ถ้ามี)</label><input type="text" id="o_rep_line_id"></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="org-step" data-step="3" style="display:none">
+          <fieldset>
+            <legend>3) ที่ตั้งองค์กร</legend>
+            <div class="grid-2">
+              <div><label>บ้านเลขที่</label><input type="text" id="o_addr_house_no"></div>
+              <div><label>อาคาร</label><input type="text" id="o_addr_building"></div>
+              <div><label>ชั้น</label><input type="text" id="o_addr_floor"></div>
+              <div><label>หมู่</label><input type="text" id="o_addr_moo"></div>
+              <div><label>ซอย</label><input type="text" id="o_addr_soi"></div>
+              <div><label>ถนน</label><input type="text" id="o_addr_road"></div>
+              <div><label>แขวง/ตำบล</label><select id="o_addr_subdistrict"></select></div>
+              <div><label>เขต/อำเภอ</label><select id="o_addr_district"></select></div>
+              <div><label>จังหวัด</label><select id="o_addr_province"></select></div>
+              <div><label>รหัสไปรษณีย์</label><input type="text" id="o_addr_zipcode" readonly></div>
+              <div><label>โทรศัพท์สำนักงาน</label><input type="tel" id="o_office_phone"></div>
+              <div><label>เว็บไซต์ (ถ้ามี)</label><input type="text" id="o_website"></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="org-step" data-step="4" style="display:none">
+          <fieldset>
+            <legend>4) แนบเอกสารประกอบ (PDF, JPG, JPEG, PNG)</legend>
+            <p style="color:var(--muted); font-size:13px">ตามแบบฟอร์ม สวชส.10 ต้องแนบเอกสารครบ 3 รายการดังนี้</p>
+            <div class="doc-row"><label>1. หนังสือรับรองการจัดตั้งองค์กร *</label><input type="file" id="odoc_juristic" accept=".pdf,.jpg,.jpeg,.png"></div>
+            <div class="doc-row"><label>2. สำเนาหนังสือรับรองการจัดตั้งองค์กร *</label><input type="file" id="odoc_registration" accept=".pdf,.jpg,.jpeg,.png"></div>
+            <div class="doc-row"><label>3. สำเนาทะเบียนบ้านที่ตั้งองค์กร *</label><input type="file" id="odoc_house_reg" accept=".pdf,.jpg,.jpeg,.png"></div>
+            <div class="doc-row"><label>หนังสือแต่งตั้งผู้แทนองค์กร (ถ้ามี)</label><input type="file" id="odoc_appoint" accept=".pdf,.jpg,.jpeg,.png"></div>
+            <div class="doc-row"><label>เอกสารอื่นๆ (ถ้ามี)</label><input type="file" id="odoc_other" accept=".pdf,.jpg,.jpeg,.png"></div>
+          </fieldset>
+        </div>
+
+        <div class="org-step" data-step="5" style="display:none">
+          <fieldset>
+            <legend>5) ลงลายมือชื่อและตรวจสอบข้อมูลก่อนส่งคำขอ</legend>
+            <label>ลงลายมือชื่อผู้ยื่นคำขอ * <span style="color:var(--muted); font-weight:400">(วาดด้วยเมาส์หรือนิ้วในกรอบด้านล่าง)</span></label>
+            <div class="signature-pad-wrap">
+              <canvas id="orgSignaturePad" class="signature-pad-canvas" width="420" height="160"></canvas>
+              <div class="signature-pad-actions">
+                <span>ลงชื่อในกรอบด้านบน</span>
+                <button type="button" class="btn small secondary" onclick="orgSigPad.clear()">ล้างลายเซ็น</button>
+              </div>
+            </div>
+
+            <label style="margin-top:16px">ประทับตราองค์กร (ถ้ามี) <span style="color:var(--muted); font-weight:400">— แนบรูปตราประทับ (ไม่บังคับ)</span></label>
+            <input type="file" id="orgStampFile" accept=".jpg,.jpeg,.png" onchange="previewOrgStamp()">
+            <img id="orgStampPreview" class="stamp-preview" style="display:none">
+
+            <div id="orgReview" class="review-box" style="margin-top:16px"></div>
+          </fieldset>
+        </div>
+
+        <div class="stepper-nav">
+          <button type="button" class="btn secondary" id="orgBackBtn" onclick="orgStep(-1)" style="display:none">ย้อนกลับ</button>
+          <button type="button" class="btn" id="orgNextBtn" onclick="orgStep(1)">ถัดไป</button>
+          <button type="button" class="btn" id="orgSubmitBtn" style="display:none" onclick="submitOrg()">ยืนยันส่งคำขอ</button>
+          <button type="button" class="btn secondary" onclick="cancelForm()">ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="api.js"></script>
+<script>
+Auth.requireRole(['member'], 'index.html');
+document.getElementById('who').textContent = 'ผู้ใช้งาน: ' + Auth.getUsername();
+
+let currentType = null;
+let eduCount = 0;
+let orgStepNum = 1;
+
+const MEMBERSHIP_FEE_TABLE_CLIENT = {
+  'สามัญ': { '1': 200, '5': 1000, 'lifetime': 2000 },
+  'สมทบ': { '1': 100, '5': 500 },
+  'วิสามัญ': { '1': 200, '5': 1000 }
+};
+const LIFETIME_MIN_AGE_CLIENT = 65;
+const MEMBERSHIP_ENTRANCE_FEE_CLIENT = 100;
+const CERTIFICATE_MAILING_FEE_CLIENT = 20;
+
+function populateDurationSelect(selectId, type, age) {
+  const table = MEMBERSHIP_FEE_TABLE_CLIENT[type];
+  const opts = ['1', '5'];
+  if (type === 'สามัญ' && age !== null && age >= LIFETIME_MIN_AGE_CLIENT) opts.push('lifetime');
+  const labels = { '1': '1 ปี', '5': '5 ปี', 'lifetime': 'ตลอดชีพ (อายุ ' + LIFETIME_MIN_AGE_CLIENT + ' ปีขึ้นไป)' };
+  document.getElementById(selectId).innerHTML = opts.map(d => `<option value="${d}">${labels[d]} — ${table[d].toLocaleString()} บาท</option>`).join('');
+}
+
+function updateFeeHint(form) {
+  const isOrg = form === 'org';
+  const type = isOrg ? 'วิสามัญ' : currentType;
+  const durationSel = document.getElementById(isOrg ? 'org_duration' : 'i_duration');
+  const hintEl = document.getElementById(isOrg ? 'org_feeHint' : 'i_feeHint');
+  const duration = durationSel.value;
+  const dues = MEMBERSHIP_FEE_TABLE_CLIENT[type][duration] || 0;
+  const entrance = MEMBERSHIP_ENTRANCE_FEE_CLIENT;
+  const mailing = isOrg ? CERTIFICATE_MAILING_FEE_CLIENT : 0;
+  const total = dues + entrance + mailing;
+  hintEl.textContent = 'ค่าธรรมเนียมรวม ' + total.toLocaleString() + ' บาท' +
+    ' (ค่าบำรุง ' + dues.toLocaleString() + ' + ค่าแรกเข้า ' + entrance +
+    (mailing ? ' + ค่าจัดส่งหนังสือรับรอง ' + mailing : '') + ' บาท)';
+}
+
+function pickType(type) {
+  if (type === 'วิสามัญ' && Auth.getAcctType() === 'person') {
+    // บัญชีบุคคลใช้สมัครวิสามัญไม่ได้ — ให้สร้างบัญชีองค์กรแยก
+    document.getElementById('newApplicationPanel').innerHTML = orgAccountPanelHtml('บัญชีนี้เป็นบัญชีบุคคล จึงใช้สมัครสมาชิกวิสามัญ (องค์กร) ไม่ได้');
+    return;
+  }
+  currentType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+  document.getElementById('typePicker').style.display = 'none';
+  if (type === 'วิสามัญ') {
+    document.getElementById('form-individual').style.display = 'none';
+    document.getElementById('form-org').style.display = 'block';
+    populateDurationSelect('org_duration', type, null);
+    updateFeeHint('org');
+  } else {
+    document.getElementById('form-org').style.display = 'none';
+    document.getElementById('form-individual').style.display = 'block';
+    document.getElementById('individualTypeTag').textContent = 'กำลังสมัคร: สมาชิก' + type;
+    populateDurationSelect('i_duration', type, null);
+    updateFeeHint('individual');
+    if (eduCount === 0) addEduRow();
+  }
+}
+
+function cancelForm() {
+  currentType = null;
+  document.getElementById('form-individual').style.display = 'none';
+  document.getElementById('form-org').style.display = 'none';
+  document.getElementById('typePicker').style.display = 'block';
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+}
+
+function updateAge() {
+  const dob = document.getElementById('i_dob').value;
+  if (!dob) { document.getElementById('i_age').value = ''; return; }
+  const d = new Date(dob), now = new Date();
+  let age = now.getFullYear() - d.getFullYear();
+  const m = now.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+  document.getElementById('i_age').value = age + ' ปี';
+  if (currentType) {
+    populateDurationSelect('i_duration', currentType, age);
+    updateFeeHint('individual');
+  }
+}
+
+const CUR_REG_FIELD_MAP = [
+  ['i_cur_house_no', 'i_reg_house_no'], ['i_cur_moo', 'i_reg_moo'], ['i_cur_building', 'i_reg_building'],
+  ['i_cur_soi', 'i_reg_soi'], ['i_cur_road', 'i_reg_road']
+];
+
+async function copyCurrentToRegistered() {
+  const checked = document.getElementById('sameAsRegistered').checked;
+  CUR_REG_FIELD_MAP.forEach(([curId, regId]) => {
+    const regInput = document.getElementById(regId);
+    if (checked) {
+      regInput.value = document.getElementById(curId).value;
+      regInput.disabled = true;
+    } else {
+      regInput.disabled = false;
+    }
+  });
+  ['i_reg_province', 'i_reg_district', 'i_reg_subdistrict', 'i_reg_zipcode'].forEach(id => {
+    document.getElementById(id).disabled = checked;
+  });
+  if (checked) {
+    await setThaiAddressCascade('i_reg', {
+      province: document.getElementById('i_cur_province').value,
+      district: document.getElementById('i_cur_district').value,
+      subdistrict: document.getElementById('i_cur_subdistrict').value,
+      zipcode: document.getElementById('i_cur_zipcode').value
+    });
+  }
+}
+
+function addEduRow() {
+  eduCount++;
+  const id = eduCount;
+  const div = document.createElement('div');
+  div.className = 'edu-row';
+  div.id = 'edu' + id;
+  div.innerHTML = `
+    <div class="grid-2">
+      <div><label>ระดับการศึกษา</label>${dropdownWithOtherHtmlClass('edu-level', EDU_LEVEL_OPTIONS, '', "toggleOtherInputClass(this)")}</div>
+      <div><label>ปีที่สำเร็จการศึกษา (พ.ศ.)</label>
+        <select class="edu-year">
+          <option value="">— เลือกปี —</option>
+          ${buildYearOptionsBE(60).map(y => `<option value="${y}">${y}</option>`).join('')}
+        </select>
+      </div>
+      <div><label>วุฒิการศึกษา</label>${dropdownWithOtherHtmlClass('edu-degree', EDU_DEGREE_OPTIONS, '', "toggleOtherInputClass(this)")}</div>
+      <div><label>สาขาวิชา</label><input type="text" class="edu-major"></div>
+      <div><label>สถาบันการศึกษา</label>${dropdownWithOtherHtmlClass('edu-institute', EDU_INSTITUTE_OPTIONS, '', "toggleOtherInputClass(this)")}</div>
+    </div>
+    <button type="button" class="btn small secondary" onclick="document.getElementById('edu${id}').remove()">ลบรายการนี้</button>
+    <hr>`;
+  document.getElementById('eduRows').appendChild(div);
+}
+
+function toggleOtherInputClass(selectEl) {
+  const otherInput = selectEl.parentElement.querySelector('.' + selectEl.className + '-other');
+  if (otherInput) otherInput.style.display = selectEl.value === OTHER_OPTION_LABEL ? 'block' : 'none';
+}
+
+function collectEducation() {
+  return Array.from(document.querySelectorAll('#eduRows .edu-row')).map(row => {
+    function fieldValue(cls) {
+      const sel = row.querySelector('.' + cls);
+      return sel.value === OTHER_OPTION_LABEL ? row.querySelector('.' + cls + '-other').value : sel.value;
+    }
+    return {
+      level: fieldValue('edu-level'),
+      year: row.querySelector('.edu-year').value,
+      degree: fieldValue('edu-degree'),
+      major: row.querySelector('.edu-major').value,
+      institute: fieldValue('edu-institute')
+    };
+  }).filter(e => e.level || e.degree || e.institute);
+}
+
+async function collectDocuments(map) {
+  const docs = [];
+  for (const [inputId, docType] of Object.entries(map)) {
+    const input = document.getElementById(inputId);
+    if (input && input.files && input.files[0]) {
+      const uploaded = await uploadDocument(input.files[0], docType);
+      docs.push(uploaded);
+    }
+  }
+  return docs;
+}
+
+function showError(msg) {
+  const box = document.getElementById('error');
+  box.textContent = msg;
+  box.style.display = 'block';
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+
+async function submitIndividual(e) {
+  e.preventDefault();
+  if (indivSigPad.isEmpty()) {
+    showError('กรุณาลงลายมือชื่อผู้สมัครในกรอบลายเซ็นก่อนส่งใบสมัคร');
+    return;
+  }
+  const btn = document.getElementById('submitIndividualBtn');
+  btn.disabled = true; btn.textContent = 'กำลังส่ง...';
+  try {
+    const documents = await collectDocuments({
+      doc_national_id: 'บัตรประชาชน', doc_photo: 'รูปถ่าย', doc_education: 'วุฒิการศึกษา',
+      doc_medical: 'ใบรับรองแพทย์', doc_other: 'เอกสารอื่นๆ'
+    });
+    const sigFile = await indivSigPad.toFile('signature_' + Date.now() + '.png');
+    documents.push(await uploadDocument(sigFile, 'ลายมือชื่อผู้สมัคร (ดิจิทัล)'));
+    const data = {
+      national_id: document.getElementById('i_national_id').value,
+      dob: document.getElementById('i_dob').value,
+      gender: document.getElementById('i_gender').value,
+      prefix_th: document.getElementById('i_prefix_th').value,
+      prefix_en: document.getElementById('i_prefix_en').value,
+      first_name_th: document.getElementById('i_first_name_th').value,
+      last_name_th: document.getElementById('i_last_name_th').value,
+      first_name_en: document.getElementById('i_first_name_en').value,
+      last_name_en: document.getElementById('i_last_name_en').value,
+      religion: getDropdownWithOtherValue('i_religion'),
+      ethnicity: getDropdownWithOtherValue('i_ethnicity'),
+      nationality: getDropdownWithOtherValue('i_nationality'),
+      phone: document.getElementById('i_phone').value,
+      email: document.getElementById('i_email').value,
+      line_id: document.getElementById('i_line_id').value,
+      education_json: JSON.stringify(collectEducation()),
+      work_status: document.getElementById('i_work_status').value,
+      position: getDropdownWithOtherValue('i_position'),
+      agency: getDropdownWithOtherValue('i_agency'),
+      affiliation: document.getElementById('i_affiliation').value,
+      work_province: document.getElementById('i_work_province').value,
+      expertise: document.getElementById('i_expertise').value,
+      workplace_name: document.getElementById('i_workplace_name').value,
+      workplace_house_no: document.getElementById('i_wp_house_no').value,
+      workplace_building: document.getElementById('i_wp_building').value,
+      workplace_floor: document.getElementById('i_wp_floor').value,
+      workplace_moo: document.getElementById('i_wp_moo').value,
+      workplace_soi: document.getElementById('i_wp_soi').value,
+      workplace_road: document.getElementById('i_wp_road').value,
+      workplace_subdistrict: document.getElementById('i_wp_subdistrict').value,
+      workplace_district: document.getElementById('i_wp_district').value,
+      workplace_province: document.getElementById('i_wp_province').value,
+      workplace_zipcode: document.getElementById('i_wp_zipcode').value,
+      workplace_email: document.getElementById('i_wp_email').value,
+      workplace_phone: document.getElementById('i_wp_phone').value,
+      addr_current_house_no: document.getElementById('i_cur_house_no').value,
+      addr_current_moo: document.getElementById('i_cur_moo').value,
+      addr_current_building: document.getElementById('i_cur_building').value,
+      addr_current_soi: document.getElementById('i_cur_soi').value,
+      addr_current_road: document.getElementById('i_cur_road').value,
+      addr_current_subdistrict: document.getElementById('i_cur_subdistrict').value,
+      addr_current_district: document.getElementById('i_cur_district').value,
+      addr_current_province: document.getElementById('i_cur_province').value,
+      addr_current_zipcode: document.getElementById('i_cur_zipcode').value,
+      addr_registered_house_no: document.getElementById('i_reg_house_no').value,
+      addr_registered_moo: document.getElementById('i_reg_moo').value,
+      addr_registered_building: document.getElementById('i_reg_building').value,
+      addr_registered_soi: document.getElementById('i_reg_soi').value,
+      addr_registered_road: document.getElementById('i_reg_road').value,
+      addr_registered_subdistrict: document.getElementById('i_reg_subdistrict').value,
+      addr_registered_district: document.getElementById('i_reg_district').value,
+      addr_registered_province: document.getElementById('i_reg_province').value,
+      addr_registered_zipcode: document.getElementById('i_reg_zipcode').value,
+      mailing_address_type: document.getElementById('i_mailing_type').value,
+      mailing_recipient_name: document.getElementById('i_mail_name').value,
+      mailing_recipient_phone: document.getElementById('i_mail_phone').value
+    };
+    const res = await apiCall('submitApplication', { applicant_type: currentType, data, documents, duration: document.getElementById('i_duration').value });
+    showToast('ส่งใบสมัครสำเร็จ เลขที่คำขอ ' + res.application_id + '\nกรุณารอเจ้าหน้าที่ตรวจสอบ (จะแจ้งผลทางอีเมล)', 'success');    window.location.reload();
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'ส่งใบสมัคร';
+  }
+  return false;
+}
+
+function orgFieldMap() {
+  return {
+    org_name_th: 'o_org_name_th', org_name_en: 'o_org_name_en',
+    juristic_no: 'o_juristic_no', tax_id: 'o_tax_id', founded_date: 'o_founded_date',
+    rep_prefix: 'o_rep_prefix', rep_name: 'o_rep_name', rep_dob: 'o_rep_dob',
+    rep_ethnicity: 'o_rep_ethnicity', rep_nationality: 'o_rep_nationality', rep_religion: 'o_rep_religion',
+    rep_marital_status: 'o_rep_marital_status', rep_position: 'o_rep_position',
+    rep_national_id: 'o_rep_national_id', rep_phone: 'o_rep_phone', rep_phone2: 'o_rep_phone2',
+    rep_email: 'o_rep_email', rep_line_id: 'o_rep_line_id',
+    addr_house_no: 'o_addr_house_no', addr_building: 'o_addr_building', addr_floor: 'o_addr_floor',
+    addr_moo: 'o_addr_moo', addr_soi: 'o_addr_soi', addr_road: 'o_addr_road',
+    addr_subdistrict: 'o_addr_subdistrict', addr_district: 'o_addr_district',
+    addr_province: 'o_addr_province', addr_zipcode: 'o_addr_zipcode',
+    office_phone: 'o_office_phone', website: 'o_website'
+  };
+}
+
+function collectOrgData() {
+  const map = orgFieldMap();
+  const data = {};
+  const dropdownWithOtherFields = ['rep_ethnicity', 'rep_nationality', 'rep_religion'];
+  Object.keys(map).forEach(k => {
+    data[k] = dropdownWithOtherFields.indexOf(k) !== -1 ? getDropdownWithOtherValue(map[k]) : document.getElementById(map[k]).value;
+  });
+  const orgTypeEl = document.querySelector('input[name="o_org_type"]:checked');
+  data.org_type = orgTypeEl ? orgTypeEl.value : '';
+  data.purposes = Array.from(document.querySelectorAll('.o_purpose_cb:checked')).map(cb => cb.value);
+  return data;
+}
+
+function orgStep(delta) {
+  if (delta > 0 && !validateOrgStep(orgStepNum)) return;
+  document.querySelector('.org-step[data-step="' + orgStepNum + '"]').style.display = 'none';
+  document.querySelector('.step-dot[data-step="' + orgStepNum + '"]').classList.remove('active');
+  orgStepNum += delta;
+  document.querySelector('.org-step[data-step="' + orgStepNum + '"]').style.display = 'block';
+  document.querySelector('.step-dot[data-step="' + orgStepNum + '"]').classList.add('active');
+  document.getElementById('orgBackBtn').style.display = orgStepNum > 1 ? 'inline-block' : 'none';
+  document.getElementById('orgNextBtn').style.display = orgStepNum < 5 ? 'inline-block' : 'none';
+  document.getElementById('orgSubmitBtn').style.display = orgStepNum === 5 ? 'inline-block' : 'none';
+  if (orgStepNum === 5) renderOrgReview();
+}
+
+function validateOrgStep(step) {
+  const required = {
+    1: ['o_org_name_th'],
+    2: ['o_rep_prefix', 'o_rep_name', 'o_rep_position', 'o_rep_national_id', 'o_rep_phone', 'o_rep_email'],
+    3: [], 4: []
+  }[step] || [];
+  for (const id of required) {
+    if (!document.getElementById(id).value) {
+      showError('กรุณากรอกข้อมูลที่จำเป็น (มีเครื่องหมาย *) ให้ครบก่อนไปขั้นตอนถัดไป');
+      document.getElementById(id).focus();
+      return false;
+    }
+  }
+  if (step === 1) {
+    if (!document.querySelector('input[name="o_org_type"]:checked')) {
+      showError('กรุณาเลือกประเภทขององค์กร (ภาครัฐ/ภาคเอกชน)');
+      return false;
+    }
+    if (!document.querySelectorAll('.o_purpose_cb:checked').length) {
+      showError('กรุณาเลือกเป้าหมายและกิจกรรมขององค์กรอย่างน้อย 1 ข้อ');
+      return false;
+    }
+  }
+  document.getElementById('error').style.display = 'none';
+  return true;
+}
+
+function renderOrgReview() {
+  const d = collectOrgData();
+  document.getElementById('orgReview').innerHTML = `
+    <p><b>ชื่อองค์กร:</b> ${d.org_name_th} ${d.org_name_en ? '(' + d.org_name_en + ')' : ''}</p>
+    <p><b>ประเภทองค์กร:</b> ${d.org_type}</p>
+    <p><b>เป้าหมายและกิจกรรม:</b> ${d.purposes && d.purposes.length ? d.purposes.map(p => '• ' + p).join('<br>') : '-'}</p>
+    <p><b>ผู้แทนองค์กร:</b> ${d.rep_prefix} ${d.rep_name} — ${d.rep_position}</p>
+    <p><b>ติดต่อผู้แทน:</b> ${d.rep_phone} / ${d.rep_email}</p>
+    <p><b>ที่ตั้ง:</b> ${[d.addr_house_no, d.addr_building, d.addr_moo, d.addr_soi, d.addr_road, d.addr_subdistrict, d.addr_district, d.addr_province, d.addr_zipcode].filter(Boolean).join(' ')}</p>
+    <p style="color:var(--muted); font-size:13px">ตรวจสอบข้อมูลด้านบนให้ถูกต้องก่อนกด "ยืนยันส่งคำขอ" — หากต้องแก้ไข กด "ย้อนกลับ" ได้</p>
+  `;
+}
+
+async function submitOrg() {
+  if (orgSigPad.isEmpty()) {
+    showError('กรุณาลงลายมือชื่อผู้ยื่นคำขอในกรอบลายเซ็นก่อนส่งคำขอ');
+    return;
+  }
+  const btn = document.getElementById('orgSubmitBtn');
+  btn.disabled = true; btn.textContent = 'กำลังส่ง...';
+  try {
+    const documents = await collectDocuments({
+      odoc_juristic: 'หนังสือรับรองการจัดตั้งองค์กร', odoc_registration: 'สำเนาหนังสือรับรองการจัดตั้งองค์กร',
+      odoc_house_reg: 'สำเนาทะเบียนบ้านที่ตั้งองค์กร',
+      odoc_appoint: 'หนังสือแต่งตั้งผู้แทนองค์กร', odoc_other: 'เอกสารอื่นๆ'
+    });
+    const sigFile = await orgSigPad.toFile('signature_' + Date.now() + '.png');
+    documents.push(await uploadDocument(sigFile, 'ลายมือชื่อผู้ยื่นคำขอ (ดิจิทัล)'));
+    const stampFile = document.getElementById('orgStampFile').files[0];
+    if (stampFile) documents.push(await uploadDocument(stampFile, 'ตราประทับองค์กร'));
+
+    const res = await apiCall('submitApplication', { applicant_type: 'วิสามัญ', data: collectOrgData(), documents, duration: document.getElementById('org_duration').value });
+    showToast('ส่งคำขอสมัครสมาชิกวิสามัญสำเร็จ เลขที่คำขอ ' + res.application_id + '\nกรุณารอเจ้าหน้าที่ตรวจสอบ (จะแจ้งผลทางอีเมล)', 'success');    window.location.reload();
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'ยืนยันส่งคำขอ';
+  }
+}
+
+function statusBadgeClass(status) {
+  if (status === 'เป็นสมาชิกแล้ว') return 'ok';
+  if (status === 'ไม่อนุมัติ') return 'warn';
+  return 'pending';
+}
+
+async function loadMyApplications() {
+  const el = document.getElementById('myApps');
+  try {
+    const apps = await apiCall('myApplications');
+    if (!apps.length) { el.innerHTML = '<p class="empty-state">ยังไม่เคยยื่นใบสมัคร</p>'; return; }
+    el.innerHTML = apps.map(a => `
+      <div class="app-status-card">
+        <div>
+          <b>สมาชิก${a.applicant_type}</b> — เลขที่คำขอ ${a.application_id}<br>
+          <span style="color:var(--muted); font-size:13px">ยื่นเมื่อ ${new Date(a.submitted_at).toLocaleDateString('th-TH')}</span>
+        </div>
+        <span class="badge ${statusBadgeClass(a.status)}">${a.status}</span>
+        ${a.status === 'ไม่อนุมัติ' && a.reject_reason ? '<p style="color:var(--warn); font-size:13px">เหตุผล: ' + a.reject_reason + '</p>' : ''}
+        ${a.status === 'รอชำระเงิน' ? renderPaySlipForm(a) : ''}
+      </div>
+    `).join('');
+  } catch (err) {
+    el.innerHTML = '<p class="empty-state">โหลดข้อมูลไม่สำเร็จ: ' + err.message + '</p>';
+  }
+}
+
+function renderPaySlipForm(a) {
+  return `
+    <div class="pay-box">
+      <p>ค่าธรรมเนียม: <b>${a.fee_amount} บาท</b> — โอนเข้าบัญชี 021-0-15582-5 ธนาคารกรุงไทย ชื่อบัญชี "สภาวิชาชีพสังคมสงเคราะห์" หรือชำระผ่านช่องทางอื่นด้านล่าง แล้วแนบสลิป/หลักฐานการชำระเงิน</p>
+      <label>ช่องทางการชำระเงิน</label>
+      <select id="channel_${a.application_id}" onchange="onChannelChange('${a.application_id}', ${a.fee_amount})">
+        ${PAYMENT_CHANNELS_CLIENT.map(c => `<option value="${c}">${c}</option>`).join('')}
+      </select>
+      <div id="qrBox_${a.application_id}" style="display:none; text-align:center; margin:10px 0">
+        <div id="qr_${a.application_id}"></div>
+        <p style="color:var(--muted); font-size:12px">สแกนด้วยแอปธนาคารเพื่อชำระเงิน ${a.fee_amount} บาท แล้วแนบสลิปยืนยันด้านล่าง</p>
+      </div>
+      <input type="file" id="slip_${a.application_id}" accept=".pdf,.jpg,.jpeg,.png">
+      <button type="button" class="btn small" onclick="submitSlip('${a.application_id}')">แนบสลิป/หลักฐานการชำระเงิน</button>
+    </div>`;
+}
+
+const PAYMENT_CHANNELS_CLIENT = ['โอนเงินผ่านธนาคาร (ตรวจสอบสลิปด้วยมือ)', 'พร้อมเพย์ (QR PromptPay)', 'บัตรเครดิต/เดบิต', 'Mobile Banking', 'เคาน์เตอร์เซอร์วิส/Bill Payment'];
+
+async function onChannelChange(applicationId, amount) {
+  const channel = document.getElementById('channel_' + applicationId).value;
+  const qrBox = document.getElementById('qrBox_' + applicationId);
+  if (channel !== 'พร้อมเพย์ (QR PromptPay)') { qrBox.style.display = 'none'; return; }
+  try {
+    const cfg = await apiCall('getPromptPayConfig');
+    if (!cfg.promptPayId) {
+      qrBox.style.display = 'block';
+      document.getElementById('qr_' + applicationId).innerHTML = '<p style="color:var(--muted); font-size:13px">ยังไม่ได้ตั้งค่าเลขพร้อมเพย์ของสภาฯ ในระบบ กรุณาโอนเข้าบัญชีธนาคารแทน</p>';
+      return;
+    }
+    qrBox.style.display = 'block';
+    renderPromptPayQr('qr_' + applicationId, cfg.promptPayId, amount);
+  } catch (err) {
+    qrBox.style.display = 'block';
+    document.getElementById('qr_' + applicationId).innerHTML = '<p style="color:var(--warn); font-size:13px">สร้าง QR ไม่สำเร็จ: ' + err.message + '</p>';
+  }
+}
+
+async function submitSlip(applicationId) {
+  const input = document.getElementById('slip_' + applicationId);
+  if (!input.files[0]) { showToast('กรุณาเลือกไฟล์สลิปก่อน', 'info'); return; }
+  const channelSel = document.getElementById('channel_' + applicationId);
+  const channel = channelSel ? channelSel.value : 'โอนเงินผ่านธนาคาร (ตรวจสอบสลิปด้วยมือ)';
+  try {
+    const uploaded = await uploadDocument(input.files[0], 'สลิปการโอนเงิน');
+    await apiCall('submitPaymentSlip', { application_id: applicationId, slip_url: uploaded.url, method: 'โอนเงิน', channel });
+    showToast('แนบสลิปสำเร็จ กรุณารอเจ้าหน้าที่ตรวจสอบ', 'success');    loadMyApplications();
+  } catch (err) {
+    showToast('แนบสลิปไม่สำเร็จ: ' + err.message, 'error');  }
+}
+
+async function checkAlreadyMemberAndAdjustPage() {
+  let profile = null;
+  try {
+    profile = await apiCall('getMyProfile');
+    updateNavVisibility(profile);
+  } catch (err) {
+    return; // ยังไม่ผูกกับข้อมูลสมาชิก (ผู้สมัครใหม่/รออนุมัติ) — ไม่ต้องทำอะไรเพิ่ม ปล่อยให้เห็นฟอร์มสมัครตามปกติ
+  }
+  if (profile) {
+    // เป็นสมาชิกอยู่แล้ว (บุคคลหรือองค์กร) — ไม่ต้องยื่นใบสมัครซ้ำ ซ่อนแบบฟอร์มสมัครใหม่
+    const newAppPanel = document.getElementById('newApplicationPanel');
+    if (newAppPanel) {
+      if (profile.profile_kind === 'individual') {
+        // ตัวแทนหน่วยงานที่เป็นสมาชิกบุคคลอยู่แล้ว — สมัครวิสามัญ (องค์กร) ได้ แต่ต้องใช้บัญชีผู้ใช้งานแยกสำหรับองค์กร
+        newAppPanel.innerHTML = orgAccountPanelHtml('คุณเป็นสมาชิกบุคคลอยู่แล้ว (บัญชีนี้ผูกกับข้อมูลส่วนตัวของคุณ) จึงสมัครสมาชิกวิสามัญ (องค์กร) ด้วยบัญชีนี้ไม่ได้');
+      } else {
+        newAppPanel.innerHTML = '<h2>ยื่นใบสมัครใหม่</h2><p class="empty-state">คุณเป็นสมาชิกอยู่แล้ว ไม่จำเป็นต้องยื่นใบสมัครสมาชิกอีก</p>';
+      }
+    }
+  }
+}
+
+// ---- บัญชีองค์กรแยกจากบัญชีบุคคล ----
+function orgAccountPanelHtml(reason) {
+  return '<h2>สมัครสมาชิกวิสามัญ (องค์กร) — ต้องใช้บัญชีองค์กรแยก</h2>' +
+    '<p style="color:var(--muted)">' + reason + '</p>' +
+    '<p style="color:var(--muted)">กรุณาสร้างบัญชีผู้ใช้งานสำหรับองค์กรเพิ่ม (ตั้งชื่อผู้ใช้งานใหม่ ไม่ซ้ำกับบัญชีของคุณ) แล้วเข้าสู่ระบบด้วยบัญชีองค์กรเพื่อยื่นใบสมัคร บัญชีบุคคลเดิมของคุณจะไม่ถูกเปลี่ยนแปลง</p>' +
+    '<div id="orgAcctForm" style="max-width:420px">' +
+    '<label>ชื่อองค์กร/หน่วยงาน *</label><input type="text" id="oa_name">' +
+    '<label>ชื่อผู้ใช้งานของบัญชีองค์กร *</label><input type="text" id="oa_user" autocomplete="off">' +
+    '<label>รหัสผ่าน * (อย่างน้อย 8 ตัว มีตัวอักษรและตัวเลข)</label><input type="password" id="oa_pass" autocomplete="new-password">' +
+    '<label>ยืนยันรหัสผ่าน *</label><input type="password" id="oa_pass2" autocomplete="new-password">' +
+    '<div style="margin-top:12px"><button type="button" class="btn" onclick="createOrgAccount()">สร้างบัญชีองค์กร</button></div></div>' +
+    '<div id="orgAcctDone" style="display:none"></div>';
+}
+
+async function createOrgAccount() {
+  const name = document.getElementById('oa_name').value.trim();
+  const username = document.getElementById('oa_user').value.trim();
+  const pass = document.getElementById('oa_pass').value;
+  const pass2 = document.getElementById('oa_pass2').value;
+  if (!name || !username || !pass) { showToast('กรุณากรอกข้อมูลให้ครบ', 'error'); return; }
+  if (pass !== pass2) { showToast('รหัสผ่านยืนยันไม่ตรงกัน', 'error'); return; }
+  if (username === Auth.getUsername()) { showToast('ต้องตั้งชื่อผู้ใช้งานใหม่ที่ไม่ซ้ำกับบัญชีปัจจุบัน', 'error'); return; }
+  try {
+    await apiCall('register', { username, password: pass, account_type: 'org', display_name: name });
+    document.getElementById('orgAcctForm').style.display = 'none';
+    const done = document.getElementById('orgAcctDone');
+    done.style.display = 'block';
+    done.innerHTML = '<p class="success-box" style="padding:12px;border-radius:8px;background:#dcfce7">สร้างบัญชีองค์กร <b></b> สำเร็จ</p>' +
+      '<p style="color:var(--muted)">ออกจากระบบ แล้วเข้าสู่ระบบด้วยบัญชีองค์กรใหม่ เพื่อยื่นใบสมัครสมาชิกวิสามัญ</p>' +
+      '<button type="button" class="btn" onclick="Auth.clear(); location.href=\'index.html\'">ออกจากระบบและเข้าด้วยบัญชีองค์กร</button>';
+    done.querySelector('b').textContent = username;
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+loadMyApplications();
+if (Auth.getAcctType() === 'org') {
+  // บัญชีองค์กรสมัครได้เฉพาะสมาชิกวิสามัญ
+  document.querySelectorAll('.type-btn').forEach(b => { if (b.dataset.type !== 'วิสามัญ') b.style.display = 'none'; });
+}
+checkAlreadyMemberAndAdjustPage();
+if (typeof initThaiAddressCascade === 'function') {
+  initThaiAddressCascade('i_cur');
+  initThaiAddressCascade('i_reg');
+  initThaiAddressCascade('i_wp');
+  initThaiAddressCascade('o_addr');
+} else {
+  console.error('initThaiAddressCascade is not defined — api.js อาจเป็นเวอร์ชันเก่า กรุณาอัปโหลดไฟล์ api.js ล่าสุดและล้างแคชเบราว์เซอร์ (Ctrl+Shift+R)');
+}
+if (typeof initAffiliationCascade === 'function') {
+  initAffiliationCascade('i');
+} else {
+  console.error('initAffiliationCascade is not defined — api.js อาจเป็นเวอร์ชันเก่า กรุณาอัปโหลดไฟล์ api.js ล่าสุดและล้างแคชเบราว์เซอร์ (Ctrl+Shift+R)');
+}
+initProvinceOnlyDropdown('i_work_province');
+let orgSigPad = createSignaturePad('orgSignaturePad');
+let indivSigPad = createSignaturePad('indivSignaturePad');
+
+function previewOrgStamp() {
+  const file = document.getElementById('orgStampFile').files[0];
+  const img = document.getElementById('orgStampPreview');
+  if (!file) { img.style.display = 'none'; return; }
+  img.src = URL.createObjectURL(file);
+  img.style.display = 'block';
+}
+</script>
+</body>
+</html>
