@@ -37,6 +37,9 @@ input,select,textarea,button{font-family:inherit}
         <sc-for list="{{ personaOpts }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
       </select>
     </label>
+    <label style="display:flex;align-items:center;gap:8px">สมาชิกภาพ
+      <select value="{{ memExpVal }}" onChange="{{ onMemExp }}" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#1a2850;color:#fff;font-size:13px"><option value="ok">ปกติ</option><option value="exp">หมดอายุ</option></select>
+    </label>
   </sc-if>
   <span title="{{ syncTip }}" style="margin-left:auto;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:{{ syncBg }};color:{{ syncFg }}"><span style="width:7px;height:7px;border-radius:50%;background:currentColor"></span>{{ syncLabel }}</span>
   <div style="display:flex;gap:4px;background:rgba(255,255,255,.08);padding:3px;border-radius:10px">
@@ -128,6 +131,37 @@ input,select,textarea,button{font-family:inherit}
       </div>
     </sc-if>
     <sc-if value="{{ v.pExam }}"><h1 style="font-size:24px;margin:0 0 4px">ค้นหาผลสอบข้อเขียน</h1><p style="margin:0 0 14px;color:#5b6878">ไม่ต้องเข้าสู่ระบบ · หน้าจอเดิมของระบบสมาชิก (swc-web-flat)</p><iframe src="swc/exam-result.html?embed=1" title="ค้นหาผลสอบ" style="width:100%;height:75vh;border:1px solid #e1e6ed;border-radius:14px;background:#fff;display:block"></iframe></sc-if>
+    <sc-if value="{{ v.pCal }}"><h1 style="font-size:24px;margin:0 0 4px">ปฏิทินการอบรม</h1><p style="margin:0 0 14px;color:#5b6878;font-size:14px">กิจกรรมที่สภาฯ อนุมัติหลักสูตรแล้วจะปรากฏในปฏิทินนี้โดยอัตโนมัติ · คลิกวันที่เพื่อดูรายละเอียด</p><div style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:inline-flex;align-self:flex-start;border:1.5px solid #15306a;border-radius:10px;overflow:hidden"><sc-for list="{{ cal.views }}" as="t"><button onClick="{{ t.onClick }}" style="border:none;cursor:pointer;padding:8px 20px;font-family:inherit;font-size:14px;font-weight:600;background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button></sc-for></div>
+        <sc-if value="{{ cal.isCal }}">
+        <section style="background:#fff;border:1px solid #e1e6ed;border-radius:16px;box-shadow:0 1px 2px rgba(16,32,60,.06);padding:18px 20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            <div style="display:flex;gap:6px"><button onClick="{{ cal.prev }}" style="border:1px solid #cfd8e3;background:#fff;color:#15306a;cursor:pointer;border-radius:9px;padding:7px 12px;font-family:inherit;font-size:13.5px;font-weight:600">‹ เดือนก่อน</button><button onClick="{{ cal.today }}" style="border:1px solid #cfd8e3;background:#fff;color:#15306a;cursor:pointer;border-radius:9px;padding:7px 12px;font-family:inherit;font-size:13.5px;font-weight:600">วันนี้</button></div>
+            <div style="display:flex;gap:8px"><select value="{{ cal.m }}" onChange="{{ cal.onM }}" style="padding:7px 10px;border:1px solid #cfd8e3;border-radius:9px;font-family:inherit;font-size:14px;background:#fff"><sc-for list="{{ cal.monthOpts }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select><select value="{{ cal.y }}" onChange="{{ cal.onY }}" style="padding:7px 10px;border:1px solid #cfd8e3;border-radius:9px;font-family:inherit;font-size:14px;background:#fff"><sc-for list="{{ cal.yearOpts }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+            <button onClick="{{ cal.next }}" style="border:1px solid #cfd8e3;background:#fff;color:#15306a;cursor:pointer;border-radius:9px;padding:7px 12px;font-family:inherit;font-size:13.5px;font-weight:600">เดือนถัดไป ›</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
+            <sc-for list="{{ cal.dows }}" as="d"><div style="text-align:center;font-size:12.5px;font-weight:600;color:#5b6878;padding:4px 0">{{ d.t }}</div></sc-for>
+            <sc-for list="{{ cal.cells }}" as="c" hint-placeholder-count="35"><div onClick="{{ c.onClick }}" style="min-height:{{ cal.cellH }};border:{{ c.bd }};background:{{ c.bg }};border-radius:9px;padding:5px;cursor:{{ c.cur }};display:flex;flex-direction:column;gap:3px;min-width:0;visibility:{{ c.vis }}"><div style="font-size:13px;font-weight:700;color:#1d2738">{{ c.d }}</div><sc-for list="{{ c.evs }}" as="e"><div title="{{ e.title }}" style="background:{{ e.c }};color:#fff;border-radius:5px;padding:1px 5px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ e.short }}</div></sc-for></div></sc-for>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:#5b6878">ประเภทการจัด:<sc-for list="{{ cal.legend }}" as="l"><span style="background:{{ l.c }};color:#fff;border-radius:5px;padding:1px 8px">{{ l.t }}</span></sc-for></div>
+        </section>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0;font-size:17px">{{ cal.listTitle }}</h2><sc-if value="{{ cal.hasSel }}"><button onClick="{{ cal.clearSel }}" style="border:none;background:none;color:#1f7fb8;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600">แสดงทั้งเดือน</button></sc-if></div>
+        <sc-for list="{{ cal.list }}" as="e"><div style="background:#fff;border:1px solid #e1e6ed;border-radius:14px;padding:14px 18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><div style="min-width:0;flex:1 1 280px"><div style="font-size:12.5px;color:#5b6878">{{ e.id }}</div><div style="font-weight:700;font-size:15px;margin-top:2px">{{ e.title }}</div><div style="font-size:13px;color:#5b6878;margin-top:4px">{{ e.date }} · {{ e.org }}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span style="background:{{ e.c }};color:#fff;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:600">{{ e.deliv }}</span><span style="font-size:13px;font-weight:700;color:#1b6a41">{{ e.pts }} หน่วยคะแนน · {{ e.cat }}</span></div></div></sc-for>
+        <sc-if value="{{ cal.empty }}"><div style="background:#fff;border:1px dashed #cfd8e3;border-radius:14px;padding:20px;text-align:center;color:#8592a1;font-size:14px">ไม่มีกิจกรรมในช่วงนี้</div></sc-if>
+        </sc-if>
+        <sc-if value="{{ cal.isTbl }}">
+        <section style="background:#fff;border:1px solid #e1e6ed;border-radius:16px;box-shadow:0 1px 2px rgba(16,32,60,.06);padding:16px 20px 20px">
+          <div style="display:flex;gap:4px;border-bottom:1px solid #e1e6ed;margin-bottom:14px;overflow-x:auto"><sc-for list="{{ cal.yearTabs }}" as="t"><button onClick="{{ t.onClick }}" style="border:none;background:none;cursor:pointer;padding:9px 14px;font-family:inherit;font-size:15px;font-weight:700;color:{{ t.fg }};border-bottom:3px solid {{ t.bd }};margin-bottom:-1px">{{ t.label }}</button></sc-for></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+            <sc-for list="{{ cal.monthBtns }}" as="b"><button onClick="{{ b.onClick }}" style="display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid {{ b.bd }};background:{{ b.bg }};color:{{ b.fg }};cursor:pointer;border-radius:9px;padding:10px 12px;font-family:inherit;font-size:14.5px;font-weight:700">{{ b.label }}<span style="min-width:22px;height:22px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;background:{{ b.nbg }};color:{{ b.nfg }}">{{ b.n }}</span></button></sc-for>
+          </div>
+        </section>
+        <h2 style="margin:0;font-size:17px">ปฏิทินกิจกรรมประจำเดือน{{ cal.mLabel }}</h2>
+        <div style="background:#fff;border:1px solid #e1e6ed;border-radius:14px;overflow:hidden"><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:680px"><thead><tr style="background:#eef4fc;color:#15306a"><th style="text-align:left;padding:10px 12px;font-size:13px">ลำดับ</th><th style="text-align:left;padding:10px 12px;font-size:13px">รหัส</th><th style="text-align:left;padding:10px 12px;font-size:13px">ชื่อโครงการ</th><th style="text-align:left;padding:10px 12px;font-size:13px">วันที่จัด</th><th style="text-align:left;padding:10px 12px;font-size:13px">หน่วยคะแนน</th><th style="text-align:left;padding:10px 12px;font-size:13px">ผู้จัด</th></tr></thead><tbody><sc-for list="{{ cal.mList }}" as="e"><tr style="border-top:1px solid #e9edf2"><td style="padding:10px 12px;vertical-align:top">{{ e.n }}</td><td style="padding:10px 12px;vertical-align:top;white-space:nowrap">{{ e.id }}</td><td style="padding:10px 12px;vertical-align:top"><b style="font-weight:600">{{ e.title }}</b><div style="font-size:12.5px;color:#5b6878">{{ e.cat }}</div></td><td style="padding:10px 12px;vertical-align:top;white-space:nowrap">{{ e.date }}</td><td style="padding:10px 12px;vertical-align:top;font-weight:700;color:#1b6a41">{{ e.pts }}</td><td style="padding:10px 12px;vertical-align:top">{{ e.org }}<div style="font-size:12.5px;color:#5b6878">{{ e.deliv }}</div></td></tr></sc-for></tbody></table></div>
+        <sc-if value="{{ cal.mEmpty }}"><div style="padding:16px;text-align:center;color:#8592a1">ไม่มีกิจกรรมในเดือนนี้</div></sc-if></div>
+        </sc-if>
+      </div></sc-if>
     <sc-if value="{{ v.pCourses }}">
       <h1 style="font-size:24px;margin:0 0 4px">ค้นหากิจกรรมที่สภาฯ รับรอง</h1>
       <p style="margin:0 0 14px;color:#5b6878;font-size:14px">ค้นหาด้วย ID กิจกรรม ชื่อกิจกรรม ชื่อหน่วยงาน หรือชนิดกิจกรรม · ไม่ต้องเข้าสู่ระบบ</p>
@@ -473,6 +507,7 @@ input,select,textarea,button{font-family:inherit}
 
     <sc-if value="{{ v.mAssess }}">
       <div style="display:flex;flex-direction:column;gap:16px">
+        <sc-if value="{{ asx.memExp }}"><div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fbe4e6;border:1px solid #f1b8be;border-radius:16px;padding:18px 22px"><div style="display:flex;gap:12px;color:#a3202f"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">event_busy</span><div><b>สมาชิกภาพหมดอายุแล้ว ({{ memExpDate }})</b><div style="font-size:13.5px;margin-top:2px;color:#6b2a31">ยื่น ศตน.2 ได้เมื่อสมาชิกภาพยังไม่หมดอายุ กรุณาต่ออายุสมาชิกก่อน</div></div></div><button onClick="{{ goRenewMem }}" style="border:none;cursor:pointer;background:#d42a3c;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600">ไปต่ออายุสมาชิก</button></div></sc-if>
         <sc-if value="{{ asx.blocked }}"><div style="display:flex;gap:12px;background:#fff7e8;border:1px solid #f3d9a4;border-radius:16px;padding:18px 22px;color:#6b4d0a"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">lock_clock</span><div><b>ยังยื่นขอประเมินไม่ได้</b><div style="font-size:13.5px;margin-top:2px">ระบบเปิดให้ยื่น ศตน.2 เมื่อผ่านเกณฑ์ทุกข้อด้านล่าง</div></div></div></sc-if>
         <sc-if value="{{ asx.submitted }}"><div style="display:flex;gap:12px;background:#e5eefa;border:1px solid #c4d6f0;border-radius:16px;padding:18px 22px;color:#15306a"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">hourglass_top</span><div><b>ยื่นขอประเมินแล้ว · ศตน2-69-031</b><div style="font-size:13.5px;margin-top:2px;color:#3b4b63">ส่งเมื่อ 3 ธ.ค. 2569 · สภาฯ จะแจ้งผลทางอีเมลและการแจ้งเตือนในระบบ</div></div></div></sc-if>
         <sc-if value="{{ asx.passed }}"><div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#e3f3e9;border:1px solid #b9dfc7;border-radius:16px;padding:18px 22px"><div style="display:flex;gap:12px;color:#1b6a41"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">verified</span><div><b>ผ่านการประเมินหน่วยคะแนน</b><div style="font-size:13.5px;margin-top:2px;color:#3d5a49">ศตน2-69-031 · กรรมการอนุมัติ 3 ธ.ค. 2569 · ขั้นต่อไปคือชำระค่าต่ออายุใบอนุญาต</div></div></div><button onClick="{{ goLicense }}" style="border:none;cursor:pointer;background:#15306a;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600">ไปชำระค่าต่ออายุ</button></div></sc-if>
@@ -527,12 +562,12 @@ input,select,textarea,button{font-family:inherit}
               <h2 style="text-align:center;margin:8px 0 0;font-size:15px;line-height:1.5">แบบฟอร์มรายงานการขอรับการประเมินหน่วยคะแนน<br>การศึกษาต่อเนื่องสำหรับผู้ประกอบวิชาชีพสังคมสงเคราะห์รับอนุญาต (ประเภทบุคคล)</h2>
               <h3 style="margin:14px 0 0;font-size:14px">ส่วนที่ 1 การตรวจสอบโดยสำนักงานสภาวิชาชีพสังคมสงเคราะห์</h3>
               <table style="width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed"><tbody>
-                <tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;width:28%">1. ชื่อ-สกุล</td><td colspan="3" style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ m.name }}</td></tr>
-                <tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">2. เลขที่สมาชิกสามัญ</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ m.no }}</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">หมดอายุ 31 ธ.ค. 2570</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px"></td></tr>
-                <tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">3. เลขที่รับใบอนุญาต</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ lic.no }}</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">ออก {{ lic.issued }}</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">หมดอายุ {{ lic.exp }}</td></tr>
-                <tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">4. หน่วยงาน</td><td colspan="3" style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;background:#FFF3C4">โรงพยาบาลชุมชนตัวอย่าง</td></tr>
-                <tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">เบอร์โทรศัพท์มือถือ</td><td colspan="3" style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">081-234-5678</td></tr>
-                <tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">อีเมล</td><td colspan="3" style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">somying@example.com</td></tr>
+                <tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;width:28%">1. ชื่อ-สกุล</td><td colspan="3" style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ m.name }}</td></tr>
+                <tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">2. เลขที่สมาชิกสามัญ</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ m.no }}</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">ออกบัตร {{ memIssued }}</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">หมดอายุ {{ memExpDate }}</td></tr>
+                <tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">3. เลขที่รับใบอนุญาต</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ lic.no }}</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">ออก {{ lic.issued }}</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">หมดอายุ {{ lic.exp }}</td></tr>
+                <tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">4. หน่วยงาน</td><td colspan="3" style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">โรงพยาบาลชุมชนตัวอย่าง</td></tr>
+                <tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">เบอร์โทรศัพท์มือถือ</td><td colspan="3" style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">081-234-5678</td></tr>
+                <tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">อีเมล</td><td colspan="3" style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">somying@example.com</td></tr>
               </tbody></table>
               <h3 style="margin:14px 0 0;font-size:14px">ส่วนที่ 2 การตรวจสอบโดยคณะบุคคลเพื่อประเมินการศึกษาต่อเนื่อง</h3>
               <p style="font-size:12.5px;margin:4px 0">*** ประเภทกิจกรรมการขอรับประเมินการศึกษาต่อเนื่อง ต้องกรอกรายละเอียดผลงานและหน่วยคะแนนที่ได้รับ รวมทั้งระบุหลักฐานที่แนบมาในแบบ ศตน. 2 ให้ครบถ้วน ***</p>
@@ -731,7 +766,38 @@ input,select,textarea,button{font-family:inherit}
      </div>
     </sc-if>
 
-    <sc-if value="{{ v.mCourses }}">
+    <sc-if value="{{ v.mCal }}"><p style="margin:0 0 14px;color:#5b6878;font-size:14px">กิจกรรมที่สภาฯ อนุมัติหลักสูตรแล้วจะปรากฏในปฏิทินนี้โดยอัตโนมัติ · คลิกวันที่เพื่อดูรายละเอียด</p><div style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:inline-flex;align-self:flex-start;border:1.5px solid #15306a;border-radius:10px;overflow:hidden"><sc-for list="{{ cal.views }}" as="t"><button onClick="{{ t.onClick }}" style="border:none;cursor:pointer;padding:8px 20px;font-family:inherit;font-size:14px;font-weight:600;background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button></sc-for></div>
+        <sc-if value="{{ cal.isCal }}">
+        <section style="background:#fff;border:1px solid #e1e6ed;border-radius:16px;box-shadow:0 1px 2px rgba(16,32,60,.06);padding:18px 20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            <div style="display:flex;gap:6px"><button onClick="{{ cal.prev }}" style="border:1px solid #cfd8e3;background:#fff;color:#15306a;cursor:pointer;border-radius:9px;padding:7px 12px;font-family:inherit;font-size:13.5px;font-weight:600">‹ เดือนก่อน</button><button onClick="{{ cal.today }}" style="border:1px solid #cfd8e3;background:#fff;color:#15306a;cursor:pointer;border-radius:9px;padding:7px 12px;font-family:inherit;font-size:13.5px;font-weight:600">วันนี้</button></div>
+            <div style="display:flex;gap:8px"><select value="{{ cal.m }}" onChange="{{ cal.onM }}" style="padding:7px 10px;border:1px solid #cfd8e3;border-radius:9px;font-family:inherit;font-size:14px;background:#fff"><sc-for list="{{ cal.monthOpts }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select><select value="{{ cal.y }}" onChange="{{ cal.onY }}" style="padding:7px 10px;border:1px solid #cfd8e3;border-radius:9px;font-family:inherit;font-size:14px;background:#fff"><sc-for list="{{ cal.yearOpts }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+            <button onClick="{{ cal.next }}" style="border:1px solid #cfd8e3;background:#fff;color:#15306a;cursor:pointer;border-radius:9px;padding:7px 12px;font-family:inherit;font-size:13.5px;font-weight:600">เดือนถัดไป ›</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
+            <sc-for list="{{ cal.dows }}" as="d"><div style="text-align:center;font-size:12.5px;font-weight:600;color:#5b6878;padding:4px 0">{{ d.t }}</div></sc-for>
+            <sc-for list="{{ cal.cells }}" as="c" hint-placeholder-count="35"><div onClick="{{ c.onClick }}" style="min-height:{{ cal.cellH }};border:{{ c.bd }};background:{{ c.bg }};border-radius:9px;padding:5px;cursor:{{ c.cur }};display:flex;flex-direction:column;gap:3px;min-width:0;visibility:{{ c.vis }}"><div style="font-size:13px;font-weight:700;color:#1d2738">{{ c.d }}</div><sc-for list="{{ c.evs }}" as="e"><div title="{{ e.title }}" style="background:{{ e.c }};color:#fff;border-radius:5px;padding:1px 5px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ e.short }}</div></sc-for></div></sc-for>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:#5b6878">ประเภทการจัด:<sc-for list="{{ cal.legend }}" as="l"><span style="background:{{ l.c }};color:#fff;border-radius:5px;padding:1px 8px">{{ l.t }}</span></sc-for></div>
+        </section>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0;font-size:17px">{{ cal.listTitle }}</h2><sc-if value="{{ cal.hasSel }}"><button onClick="{{ cal.clearSel }}" style="border:none;background:none;color:#1f7fb8;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600">แสดงทั้งเดือน</button></sc-if></div>
+        <sc-for list="{{ cal.list }}" as="e"><div style="background:#fff;border:1px solid #e1e6ed;border-radius:14px;padding:14px 18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><div style="min-width:0;flex:1 1 280px"><div style="font-size:12.5px;color:#5b6878">{{ e.id }}</div><div style="font-weight:700;font-size:15px;margin-top:2px">{{ e.title }}</div><div style="font-size:13px;color:#5b6878;margin-top:4px">{{ e.date }} · {{ e.org }}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span style="background:{{ e.c }};color:#fff;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:600">{{ e.deliv }}</span><span style="font-size:13px;font-weight:700;color:#1b6a41">{{ e.pts }} หน่วยคะแนน · {{ e.cat }}</span></div></div></sc-for>
+        <sc-if value="{{ cal.empty }}"><div style="background:#fff;border:1px dashed #cfd8e3;border-radius:14px;padding:20px;text-align:center;color:#8592a1;font-size:14px">ไม่มีกิจกรรมในช่วงนี้</div></sc-if>
+        </sc-if>
+        <sc-if value="{{ cal.isTbl }}">
+        <section style="background:#fff;border:1px solid #e1e6ed;border-radius:16px;box-shadow:0 1px 2px rgba(16,32,60,.06);padding:16px 20px 20px">
+          <div style="display:flex;gap:4px;border-bottom:1px solid #e1e6ed;margin-bottom:14px;overflow-x:auto"><sc-for list="{{ cal.yearTabs }}" as="t"><button onClick="{{ t.onClick }}" style="border:none;background:none;cursor:pointer;padding:9px 14px;font-family:inherit;font-size:15px;font-weight:700;color:{{ t.fg }};border-bottom:3px solid {{ t.bd }};margin-bottom:-1px">{{ t.label }}</button></sc-for></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+            <sc-for list="{{ cal.monthBtns }}" as="b"><button onClick="{{ b.onClick }}" style="display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid {{ b.bd }};background:{{ b.bg }};color:{{ b.fg }};cursor:pointer;border-radius:9px;padding:10px 12px;font-family:inherit;font-size:14.5px;font-weight:700">{{ b.label }}<span style="min-width:22px;height:22px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;background:{{ b.nbg }};color:{{ b.nfg }}">{{ b.n }}</span></button></sc-for>
+          </div>
+        </section>
+        <h2 style="margin:0;font-size:17px">ปฏิทินกิจกรรมประจำเดือน{{ cal.mLabel }}</h2>
+        <div style="background:#fff;border:1px solid #e1e6ed;border-radius:14px;overflow:hidden"><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:680px"><thead><tr style="background:#eef4fc;color:#15306a"><th style="text-align:left;padding:10px 12px;font-size:13px">ลำดับ</th><th style="text-align:left;padding:10px 12px;font-size:13px">รหัส</th><th style="text-align:left;padding:10px 12px;font-size:13px">ชื่อโครงการ</th><th style="text-align:left;padding:10px 12px;font-size:13px">วันที่จัด</th><th style="text-align:left;padding:10px 12px;font-size:13px">หน่วยคะแนน</th><th style="text-align:left;padding:10px 12px;font-size:13px">ผู้จัด</th></tr></thead><tbody><sc-for list="{{ cal.mList }}" as="e"><tr style="border-top:1px solid #e9edf2"><td style="padding:10px 12px;vertical-align:top">{{ e.n }}</td><td style="padding:10px 12px;vertical-align:top;white-space:nowrap">{{ e.id }}</td><td style="padding:10px 12px;vertical-align:top"><b style="font-weight:600">{{ e.title }}</b><div style="font-size:12.5px;color:#5b6878">{{ e.cat }}</div></td><td style="padding:10px 12px;vertical-align:top;white-space:nowrap">{{ e.date }}</td><td style="padding:10px 12px;vertical-align:top;font-weight:700;color:#1b6a41">{{ e.pts }}</td><td style="padding:10px 12px;vertical-align:top">{{ e.org }}<div style="font-size:12.5px;color:#5b6878">{{ e.deliv }}</div></td></tr></sc-for></tbody></table></div>
+        <sc-if value="{{ cal.mEmpty }}"><div style="padding:16px;text-align:center;color:#8592a1">ไม่มีกิจกรรมในเดือนนี้</div></sc-if></div>
+        </sc-if>
+      </div></sc-if>
+      <sc-if value="{{ v.mCourses }}">
       
       <p style="margin:0 0 14px;color:#5b6878;font-size:14px">ค้นหาด้วย ID กิจกรรม ชื่อกิจกรรม ชื่อหน่วยงาน หรือชนิดกิจกรรม · ไม่ต้องเข้าสู่ระบบ</p>
       <div style="background:#fff;border:1px solid #e1e6ed;border-radius:14px;padding:16px">
@@ -960,12 +1026,12 @@ input,select,textarea,button{font-family:inherit}
 <h2 style="text-align:center;margin:8px 0 0;font-size:15px;line-height:1.5">แบบฟอร์มรายงานการขอรับการประเมินหน่วยคะแนน<br>การศึกษาต่อเนื่องสำหรับผู้ประกอบวิชาชีพสังคมสงเคราะห์รับอนุญาต (ประเภทบุคคล)</h2>
 <h3 style="margin:14px 0 0;font-size:14px">ส่วนที่ 1 การตรวจสอบโดยสำนักงานสภาวิชาชีพสังคมสงเคราะห์</h3>
 <table style="width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed"><tbody>
-<tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;width:28%">1. ชื่อ-สกุล</td><td colspan="3" style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ ad.file.name }}</td></tr>
-<tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">2. เลขที่สมาชิกสามัญ</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ ad.file.no }}</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">หมดอายุ 31 ธ.ค. 2570</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px"></td></tr>
-<tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">3. เลขที่รับใบอนุญาต</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ ad.file.lic }}</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">ออก {{ ad.file.issued }}</td><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">หมดอายุ {{ ad.file.exp }}</td></tr>
-<tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">4. หน่วยงาน</td><td colspan="3" style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;background:{{ ad.file.orgBg }}">{{ ad.file.org }}</td></tr>
-<tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">เบอร์โทรศัพท์มือถือ</td><td colspan="3" style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ ad.file.phone }}</td></tr>
-<tr><td style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">อีเมล</td><td colspan="3" style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ ad.file.email }}</td></tr></tbody></table>
+<tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;width:28%">1. ชื่อ-สกุล</td><td colspan="3" style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ ad.file.name }}</td></tr>
+<tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">2. เลขที่สมาชิกสามัญ</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ ad.file.no }}</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">ออกบัตร {{ memIssued }}</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">หมดอายุ {{ memExpDate }}</td></tr>
+<tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">3. เลขที่รับใบอนุญาต</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ ad.file.lic }}</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">ออก {{ ad.file.issued }}</td><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">หมดอายุ {{ ad.file.exp }}</td></tr>
+<tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">4. หน่วยงาน</td><td colspan="3" style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;background:{{ ad.file.orgBg }}">{{ ad.file.org }}</td></tr>
+<tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">เบอร์โทรศัพท์มือถือ</td><td colspan="3" style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ ad.file.phone }}</td></tr>
+<tr><td style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">อีเมล</td><td colspan="3" style="border:0;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px">{{ ad.file.email }}</td></tr></tbody></table>
 <h3 style="margin:14px 0 0;font-size:14px">ส่วนที่ 2 การตรวจสอบโดยคณะบุคคลเพื่อประเมินการศึกษาต่อเนื่อง</h3>
 <table style="width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed">
 <thead><tr><th style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;text-align:left">ชนิดของกิจกรรม</th><th style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;text-align:left">ผลงานที่ขอประเมิน</th><th style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;text-align:center">หมวด 1<br>(40 หน่วย)</th><th style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;text-align:center;border-left:2px solid #444">หมวด 2<br>(10 หน่วย)</th><th style="border:1px solid #444;padding:5px 7px;vertical-align:top;color:#000;font-size:12.5px;text-align:left">หลักฐานที่ส่งประเมิน</th></tr></thead>
@@ -1276,7 +1342,7 @@ input,select,textarea,button{font-family:inherit}
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px"><p style="margin:0;color:#5b6878;font-size:14px">รหัสการนำเข้า <b style="font-family:'IBM Plex Mono',monospace;color:#13202f">{{ onw.code }}</b> (สร้างอัตโนมัติ)</p><button onClick="{{ onw.back }}" style="border:none;background:none;color:#5b6878;cursor:pointer;font-size:14px;font-weight:600">← กลับ</button></div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start"><div style="flex:2 1 520px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px"><section style="background:#fff;border:1px solid #e1e6ed;border-radius:16px;box-shadow:0 1px 2px rgba(16,32,60,.06);padding:20px 22px"><h3 style="margin:0 0 10px;font-size:15px">1. เลือกหลักสูตรและเพิ่มรายชื่อ</h3>
           <label style="display:block;font-size:13px;color:#5b6878;font-weight:500;margin-bottom:6px">หลักสูตร</label><select value="{{ onw.course }}" onChange="{{ onw.onCourse }}" style="width:100%;padding:9px 12px;border:1px solid #cfd8e3;border-radius:10px;font-size:14px;background:#fff;margin-bottom:12px"><sc-for list="{{ onw.opts }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
-          <label style="display:block;font-size:13px;color:#5b6878;font-weight:500;margin-bottom:6px">เลขที่บัตรประชาชนหรือเลขที่ใบอนุญาต (1 รายการต่อ 1 บรรทัด)</label><textarea ref="{{ linesRef }}" rows="5" placeholder="3101700000001&#10;6203-1180" style="width:100%;padding:9px 12px;border:1px solid #cfd8e3;border-radius:10px;font-size:14px;background:#fff;resize:vertical;font-family:'IBM Plex Mono',monospace;margin-bottom:8px"></textarea>
+          <label style="display:block;font-size:13px;color:#5b6878;font-weight:500;margin-bottom:6px">เลขที่บัตรประชาชนหรือเลขที่ใบอนุญาต (1 รายการต่อ 1 บรรทัด)</label><textarea ref="{{ linesRef }}" rows="5" placeholder="3101700000001&#10;1180" style="width:100%;padding:9px 12px;border:1px solid #cfd8e3;border-radius:10px;font-size:14px;background:#fff;resize:vertical;font-family:'IBM Plex Mono',monospace;margin-bottom:8px"></textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button onClick="{{ onw.add }}" style="border:1px solid #cfd8e3;cursor:pointer;background:#fff;color:#15306a;padding:8px 14px;border-radius:9px;font-size:13.5px;font-weight:600">+ Add User</button><button onClick="{{ onw.sample }}" style="border:none;background:none;color:#1f7fb8;cursor:pointer;font-size:13px;font-weight:600">ใส่ตัวอย่างรายชื่อ</button></div>
         </section>
         <section style="background:#fff;border:1px solid #e1e6ed;border-radius:16px;box-shadow:0 1px 2px rgba(16,32,60,.06);padding:20px 22px"><h3 style="margin:0 0 10px;font-size:15px">2. ตรวจสอบรายชื่อ ({{ onw.n }} ราย · พบ {{ onw.found }} · ไม่พบ {{ onw.miss }})</h3>
@@ -1429,7 +1495,7 @@ input,select,textarea,button{font-family:inherit}
               <div style="display:flex;align-items:center;gap:10px;padding-bottom:14px;margin-bottom:14px;border-bottom:3px solid #15306a"><img src="assets/logo.png" alt="" style="width:36px;height:36px;border-radius:50%"><b style="color:#15306a">สภาวิชาชีพสังคมสงเคราะห์</b></div>
               เรียน สค.ร. สมหญิง รักงาน<br><br>
               คำขอประเมินหน่วยคะแนนการศึกษาต่อเนื่อง (ศตน.2) เลขที่ ศตน2-69-031 ได้รับการอนุมัติจากคณะกรรมการแล้ว กรุณาชำระค่าธรรมเนียมต่ออายุใบอนุญาตตามรายละเอียดด้านล่าง
-              <div style="background:#f6f8fb;border-radius:10px;padding:12px 14px;margin:14px 0;line-height:1.9">จำนวนเงิน <b>1,000 บาท</b><br>ชำระภายใน <b>2 มกราคม 2570</b><br>ใบอนุญาตเลขที่ 6512-0458</div>
+              <div style="background:#f6f8fb;border-radius:10px;padding:12px 14px;margin:14px 0;line-height:1.9">จำนวนเงิน <b>1,000 บาท</b><br>ชำระภายใน <b>2 มกราคม 2570</b><br>ใบอนุญาตเลขที่ 458</div>
               <div style="text-align:center;margin:18px 0"><span style="display:inline-block;background:#15306a;color:#fff;padding:10px 22px;border-radius:10px;font-weight:600">เข้าสู่ระบบเพื่อชำระเงิน</span></div>
               <div style="font-size:12.5px;color:#5b6878">อีเมลนี้ส่งจากระบบอัตโนมัติ กรุณาอย่าตอบกลับ</div>
             </div>
@@ -1477,9 +1543,9 @@ const B={APPROVED:['อนุมัติแล้ว','#e3f3e9','#1b6a41'],PEND
 const AST={SUB:['รอพิจารณา','#e5eefa','#15306a'],PAY:['อนุมัติ · รอชำระเงิน','#fdf1d6','#875800'],SLIP:['ส่งสลิปแล้ว · รอตรวจ','#e3f1f4','#0e6a7e'],DONE:['ออกใบอนุญาตใหม่แล้ว','#e3f3e9','#1b6a41']};
 const CST={WAIT:['รอรับรอง','#e5eefa','#15306a'],APPROVED:['รับรองแล้ว','#e3f3e9','#1b6a41'],FIX:['ขอแก้ไข','#fdf1d6','#875800']};
 const bx=(M,k)=>({t:M[k][0],bg:M[k][1],fg:M[k][2]});
-const LIC_A={no:'6512-0458',issued:'1 เม.ย. 2565',exp:'31 มี.ค. 2570',days:118};
-const LIC_B={no:'6812-1937',issued:'1 ม.ค. 2568',exp:'31 ธ.ค. 2572',days:1854};
-const LIC_NEW={no:'6512-0458',issued:'1 เม.ย. 2570',exp:'31 มี.ค. 2575',days:1945};
+const LIC_A={no:'3458',issued:'1 เม.ย. 2565',exp:'31 มี.ค. 2570',days:118};
+const LIC_B={no:'1937',issued:'1 ม.ค. 2568',exp:'31 ธ.ค. 2572',days:1854};
+const LIC_NEW={no:'3458',issued:'1 เม.ย. 2570',exp:'31 มี.ค. 2575',days:1945};
 const CL=(id,title,code,type,cat,pts,date,status,note)=>({id,title,code,type,cat,pts,date,status,note:note||''});
 const FULL=[
 CL('CL-1031','ประชุมวิชาการสังคมสงเคราะห์แห่งชาติ ครั้งที่ 17','1.2',1,1,9,'22 ต.ค. 2569','APPROVED'),
@@ -1517,9 +1583,9 @@ const Q0=[
 {id:'CL-1049',member:'สค.ร. อนันต์ ดีมาก',title:'ตำรา “สังคมสงเคราะห์การแพทย์”',code:'3.2',cat:1,pts:20,date:'26 พ.ย. 2569',status:'NEED_INFO',rv:'อ.ปริญญา มั่นคง',due:'รอสมาชิก',ev:['ปกและสารบัญ.pdf']}];
 const RV=['อ.วิภา ศรีสุข','อ.ธนกร ใจดี','อ.ปริญญา มั่นคง','อ.สุนีย์ แก้วกาญจน์'];
 const A0=[
-{id:'ศตน2-69-029',member:'สค.ร. ประเสริฐ วงศ์ดี',lic:'6203-1180',c1:46,c2:11,types:3,date:'28 พ.ย. 2569',st:'SUB'},
-{id:'ศตน2-69-027',member:'สค.ร. กมลา ทองดี',lic:'6203-0942',c1:52,c2:14,types:4,date:'20 พ.ย. 2569',st:'PAY'},
-{id:'ศตน2-69-024',member:'สค.ร. วีระ สุขใจ',lic:'6201-0377',c1:41,c2:10,types:2,date:'12 พ.ย. 2569',st:'SLIP'}];
+{id:'ศตน2-69-029',member:'สค.ร. ประเสริฐ วงศ์ดี',lic:'1180',c1:46,c2:11,types:3,date:'28 พ.ย. 2569',st:'SUB'},
+{id:'ศตน2-69-027',member:'สค.ร. กมลา ทองดี',lic:'2942',c1:52,c2:14,types:4,date:'20 พ.ย. 2569',st:'PAY'},
+{id:'ศตน2-69-024',member:'สค.ร. วีระ สุขใจ',lic:'1377',c1:41,c2:10,types:2,date:'12 พ.ย. 2569',st:'SLIP'}];
 const ORG='มูลนิธิพัฒนาเด็กและครอบครัว';
 const CR0=[
 {id:'CR-2569-118',org:ORG,name:'การสัมภาษณ์เด็กที่ถูกกระทำรุนแรงอย่างเป็นมิตร',hours:12,pts:12,cat:1,date:'15–16 ม.ค. 2570',mode:'ณ สถานที่',st:'WAIT',imported:0},
@@ -1532,7 +1598,7 @@ const RK0=[
 {id:'CL-0988',member:'สค.ร. ชัยวัฒน์ มีสุข',title:'อบรมการให้คำปรึกษาเบื้องต้น',pts:6,cat:1,st:'ACTIVE',note:''},
 {id:'CL-0971',member:'สค.ร. ชัยวัฒน์ มีสุข',title:'ประชุมวิชาการภาคเหนือ',pts:6,cat:1,st:'ACTIVE',note:''},
 {id:'CL-0955',member:'สค.ร. ชัยวัฒน์ มีสุข',title:'e-Learning จริยธรรมวิชาชีพ',pts:4,cat:2,st:'REVOKED',note:'หลักสูตรถูกเพิกถอนการรับรอง · 2 ต.ค. 2569'}];
-const IMP=[['6512-0458','สมหญิง รักงาน',12,''],['6203-1180','ประเสริฐ วงศ์ดี',12,''],['6203-0942','กมลา ทองดี',12,''],['6201-0377','วีระ สุขใจ',9,'เข้าร่วม 9 ชม. คิดตามจริง'],['6510-2231','นภา ศรีงาม',12,''],['6599-9999','ชาตรี ไม่พบ',12,'ไม่พบเลขที่ใบอนุญาต']];
+const IMP=[['3458','สมหญิง รักงาน',12,''],['1180','ประเสริฐ วงศ์ดี',12,''],['2942','กมลา ทองดี',12,''],['1377','วีระ สุขใจ',9,'เข้าร่วม 9 ชม. คิดตามจริง'],['2231','นภา ศรีงาม',12,''],['9999','ชาตรี ไม่พบ',12,'ไม่พบเลขที่ใบอนุญาต']];
 const ME='วรรณา ท.';
 const RVS=['วรรณา ท.','นิรันดร์ ก.','ปัณพร น.','ผู้ดูแลระบบ'];
 const H=(id,title,item,date,pts,cat,type)=>({id,title,item,date,pts,cat,type});
@@ -1546,14 +1612,14 @@ anan:[H('CL-0601','อบรมสังคมสงเคราะห์กา�
 chai:[H('CL-0988','อบรมการให้คำปรึกษาเบื้องต้น','1.1 · อบรม/สัมมนาหลักสูตรที่สภาฯ รับรอง','5 มิ.ย. 2567',6,1,1),H('CL-0971','ประชุมวิชาการภาคเหนือ','1.2 · ประชุมวิชาการ','14 มิ.ย. 2568',6,1,1),H('CL-0981','วิทยากรอบรมแกนนำชุมชน','2.1 · วิทยากรบรรยาย / อภิปราย','2 ก.พ. 2569',10,1,2),H('CL-0955','e-Learning จริยธรรมวิชาชีพ','1.3 · บทเรียนออนไลน์ (e-Learning)','8 ม.ค. 2569',4,2,1),H('CL-0959','อาสาสมัครภัยพิบัติ','4.2 · อาสาสมัครด้านวิชาชีพ','3 มี.ค. 2569',4,2,4)],
 pim:[H('CL-0501','อบรมการบำบัดครอบครัว','1.1 · อบรม/สัมมนาหลักสูตรที่สภาฯ รับรอง','18 ต.ค. 2565',12,1,1),H('CL-0512','อบรมการคุ้มครองเด็ก','1.1 · อบรม/สัมมนาหลักสูตรที่สภาฯ รับรอง','12 มี.ค. 2566',12,1,1),H('CL-0520','บทความวารสาร TCI เรื่องผู้สูงอายุ','3.1 · บทความวิชาการที่ตีพิมพ์','5 พ.ย. 2567',10,1,3),H('CL-0533','วิทยากรอบรมผู้ดูแลเด็กปฐมวัย','2.1 · วิทยากรบรรยาย / อภิปราย','10 ก.พ. 2568',8,1,2),H('CL-0540','e-Learning จรรยาบรรณ','1.3 · บทเรียนออนไลน์ (e-Learning)','20 ส.ค. 2568',6,2,1),H('CL-0545','อาสาสมัครชุมชน','4.2 · อาสาสมัครด้านวิชาชีพ','1 ต.ค. 2568',6,2,4)]};
 const MEMS={
-somying:{name:'สค.ร. สมหญิง รักงาน',lic:'6512-0458',no:'สม.2560-00871',issued:'1 เม.ย. 2565',exp:'31 มี.ค. 2570'},
-prasert:{name:'สค.ร. ประเสริฐ วงศ์ดี',lic:'6203-1180',no:'สม.2559-00412',issued:'1 มี.ค. 2565',exp:'28 ก.พ. 2570'},
-kamala:{name:'สค.ร. กมลา ทองดี',lic:'6203-0942',no:'สม.2558-00233',issued:'15 ม.ค. 2565',exp:'14 ม.ค. 2570'},
-weera:{name:'สค.ร. วีระ สุขใจ',lic:'6201-0377',no:'สม.2557-00190',issued:'1 ม.ค. 2565',exp:'31 ธ.ค. 2569'},
-napa:{name:'สค.ร. นภา ศรีงาม',lic:'6510-2231',no:'สม.2562-01102',issued:'1 ก.ค. 2565',exp:'30 มิ.ย. 2570'},
-anan:{name:'สค.ร. อนันต์ ดีมาก',lic:'6105-0732',no:'สม.2555-00088',issued:'1 ต.ค. 2564',exp:'30 ก.ย. 2569'},
-chai:{name:'สค.ร. ชัยวัฒน์ มีสุข',lic:'6302-0551',no:'สม.2561-00764',issued:'1 พ.ค. 2566',exp:'30 เม.ย. 2571'},
-pim:{name:'สค.ร. พิมพ์ชนก ศรีวงศ์ใหญ่',lic:'1287',no:'สม.2554-00041',issued:'15 มี.ค. 2565',exp:'14 มี.ค. 2570'}};
+somying:{name:'สค.ร. สมหญิง รักงาน',lic:'3458',no:'2871',issued:'1 เม.ย. 2565',exp:'31 มี.ค. 2570'},
+prasert:{name:'สค.ร. ประเสริฐ วงศ์ดี',lic:'1180',no:'1412',issued:'1 มี.ค. 2565',exp:'28 ก.พ. 2570'},
+kamala:{name:'สค.ร. กมลา ทองดี',lic:'2942',no:'1233',issued:'15 ม.ค. 2565',exp:'14 ม.ค. 2570'},
+weera:{name:'สค.ร. วีระ สุขใจ',lic:'1377',no:'1190',issued:'1 ม.ค. 2565',exp:'31 ธ.ค. 2569'},
+napa:{name:'สค.ร. นภา ศรีงาม',lic:'2231',no:'1102',issued:'1 ก.ค. 2565',exp:'30 มิ.ย. 2570'},
+anan:{name:'สค.ร. อนันต์ ดีมาก',lic:'1732',no:'1088',issued:'1 ต.ค. 2564',exp:'30 ก.ย. 2569'},
+chai:{name:'สค.ร. ชัยวัฒน์ มีสุข',lic:'2551',no:'1764',issued:'1 พ.ค. 2566',exp:'30 เม.ย. 2571'},
+pim:{name:'สค.ร. พิมพ์ชนก ศรีวงศ์ใหญ่',lic:'1287',no:'1041',issued:'15 มี.ค. 2565',exp:'14 มี.ค. 2570'}};
 Object.keys(MEMS).forEach(k=>{const h=HIST[k]||[];MEMS[k].c1=h.filter(x=>x.cat===1).reduce((a,x)=>a+x.pts,0);MEMS[k].c2=h.filter(x=>x.cat===2).reduce((a,x)=>a+x.pts,0);MEMS[k].types=new Set(h.map(x=>x.type)).size;});
 const CQ=(o)=>({hours:'-',qty:1,detail:'-',files:[],comments:[],events:[],asg:[],unread:false,reason:'',appr:0,variant:'มาตรฐาน',...o});
 const CQ0=[
@@ -1576,7 +1642,7 @@ const AS0=[
 const AST2={SUB:['ขอประเมินหน่วยคะแนนแล้ว','#e5eefa','#15306a'],NEED:['ขอเอกสารเพิ่มเติม','#fdf1d6','#875800'],PAY:['ผ่านการประเมิน · รอชำระเงิน','#e3f3e9','#1b6a41'],SLIP:['ผ่านการประเมิน · รอตรวจสลิป','#e3f1f4','#0e6a7e'],DONE:['ผ่าน · ออกใบอนุญาตใหม่แล้ว','#e3f3e9','#1b6a41'],REJ:['ไม่ผ่านการประเมิน','#fbe4e6','#a3202f']};
 const CST2={WAIT:['รอพิจารณา','#e5eefa','#15306a'],FIX:['ขอเอกสารเพิ่มเติม','#fdf1d6','#875800'],APPROVED:['อนุมัติแล้ว','#e3f3e9','#1b6a41'],REJ:['ไม่อนุมัติ','#fbe4e6','#a3202f']};
 const CX={
-'CR-2569-118':{item:'1.1.3 · อบรมเชิงปฏิบัติการ',scope:'ในประเทศ',coord:'coord@cfdf.example.org',sp:[['พิมพ์ชนก ศรีวงศ์ใหญ่','1287',1,6,0],['นพดล ใจกว้าง','9999',0,6,0]],og:[['สค.ร. สมหญิง รักงาน','6512-0458',1,'ผู้รับผิดชอบหลัก',2,0]],docs:['กำหนดการ.pdf','ประวัติวิทยากร.pdf','แผนการสอนรายชั่วโมง.pdf'],events:[['ส่งขอรับรองหลักสูตร','20 พ.ย. 2569']]},
+'CR-2569-118':{item:'1.1.3 · อบรมเชิงปฏิบัติการ',scope:'ในประเทศ',coord:'coord@cfdf.example.org',sp:[['พิมพ์ชนก ศรีวงศ์ใหญ่','1287',1,6,0],['นพดล ใจกว้าง','9999',0,6,0]],og:[['สค.ร. สมหญิง รักงาน','3458',1,'ผู้รับผิดชอบหลัก',2,0]],docs:['กำหนดการ.pdf','ประวัติวิทยากร.pdf','แผนการสอนรายชั่วโมง.pdf'],events:[['ส่งขอรับรองหลักสูตร','20 พ.ย. 2569']]},
 'CR-2569-121':{item:'1.1.4 · การสัมมนาทางวิชาการ',scope:'ในประเทศ',coord:'sw.faculty@example.ac.th',sp:[['รศ.ดร.วิไล ศรีสุข','5521',1,6,0]],og:[['ผศ.ดร.ธนพล วงศ์สวัสดิ์','1848',1,'ผู้รับผิดชอบหลัก',2,0],['อ.กานดา มีสุข','6611',1,'คณะกรรมการ',1,0]],docs:['โครงการ.pdf','ประวัติวิทยากร.pdf'],events:[['ส่งขอรับรองหลักสูตร','28 พ.ย. 2569']]},
 'CR-2569-112':{item:'1.1.3 · อบรมเชิงปฏิบัติการ',scope:'ในประเทศ',coord:'coord@cfdf.example.org',sp:[['สุดารัตน์ ใจดี','7720',1,6,0]],og:[],docs:['กำหนดการ.pdf'],events:[['ส่งขอรับรองหลักสูตร','12 พ.ย. 2569'],['ขอเอกสารเพิ่มเติม','18 พ.ย. 2569']]}};
 const USERS0=[{name:'ผู้ดูแลระบบ',role:'ผู้ดูแลระบบ',email:'admin.demo@example.com',active:true},{name:'วรรณา ท.',role:'ผู้ดูแลระบบ',email:'wanna.demo@example.com',active:true},{name:'นิรันดร์ ก.',role:'ผู้ตรวจ',email:'niran.demo@example.com',active:true},{name:'ปัณพร น.',role:'ผู้ตรวจ',email:'panporn.demo@example.com',active:true},{name:'สุนีย์ ก.',role:'ผู้ตรวจ',email:'sunee.demo@example.com',active:false}];
@@ -1586,7 +1652,7 @@ const PARENT={oImportNew:'oImport',sClaim:'sQueue',sAssessD:'sAssess',sCourse:'s
 const LEGACY={'เปลี่ยนรหัสผ่าน':'change-password','ใบรับรองสมาชิกวิสามัญ':'member-certificate','ข้อมูลของฉัน':'member-dashboard','ข้อมูลส่วนตัว':'member-dashboard','คำขอของฉัน':'member-dashboard','สมัครสมาชิก':'member-apply','ขอเปลี่ยนชื่อ-นามสกุล':'member-name-change','เปลี่ยนประเภทสมาชิก':'member-type-change','สมัครสอบข้อเขียน/สัมภาษณ์':'member-exam-apply','สวัสดิการสมาชิก':'member-welfare','ใบเสร็จของฉัน':'member-receipts','ประวัติการชำระเงิน':'member-receipts','ข้อมูลส่วนบุคคล (PDPA)':'pdpa-consent','ข้อมูลองค์กร':'member-dashboard','สมาชิกในองค์กร':'member-certificate',
 'ข้อมูลสมาชิก':'admin-members','สมาชิกกิตติมศักดิ์':'admin-honorary','คำขอเปลี่ยนชื่อ-นามสกุล':'admin-name-change','คำขอเปลี่ยนประเภทสมาชิก':'admin-type-change','คำขอสมัครสมาชิก':'admin-applications','คำขอสมัคร / ต่ออายุ':'admin-applications','คำขอใบอนุญาต':'admin-license-applications','เครื่องมือใบอนุญาต (กลุ่ม)':'admin-license-tools','ข้อมูลใบอนุญาต':'admin-licenses','พักใช้/เพิกถอนใบอนุญาต':'admin-license-sanctions','จัดการรอบสอบ':'admin-exam-rounds','คำขอสมัครสอบ':'admin-exam-applications','นำเข้า/ดูผลสอบ':'admin-exam-results','จัดการสอบสัมภาษณ์':'admin-interviews','การชำระเงิน':'admin-payments','คืนเงิน':'admin-refunds','กระทบยอดรายรับ':'admin-reconciliation','จัดการสวัสดิการสมาชิก':'admin-welfare','รายงานระบบสมาชิก':'admin-reports','ผู้ใช้งานระบบ':'admin-users','ประวัติการใช้งาน':'admin-audit-log','PDPA: ความยินยอม/คำขอ':'admin-pdpa','นายกสภาฯ/เลขาธิการฯ':'admin-council-officers','ประวัติการแจ้งเตือน':'admin-notifications'};
 const PERSIST=['cq','claims','as2','courses','orgImps','users','crx','crAsg','revAdj','revs','revEv','perms','rmenus','stage','slip','demoRv','demoCm'];
-const TITLES={oHome:'หน้าหลัก',pExam:'ค้นหาผลสอบ',oNew:'ขอรับรองกิจกรรม',oList:'กิจกรรมของหน่วยงาน',oImport:'นำเข้าคะแนน',oImportNew:'นำเข้าคะแนนสมาชิก',oReport:'รายงานกิจกรรม',sClaim:'พิจารณากิจกรรม',sAssessD:'พิจารณา ศตน.2',sCourse:'พิจารณาหลักสูตร',sUsers:'เจ้าหน้าที่และสิทธิ์',mHome:'หน้าหลัก',mCpd:'แดชบอร์ดหน่วยคะแนน CPD',mAdd:'เพิ่มกิจกรรมการศึกษาต่อเนื่อง',mList:'กิจกรรมของฉัน',mAssess:'ยื่นประเมินหน่วยคะแนน (ศตน.2)',mLicense:'ใบอนุญาตของฉัน',mCard:'บัตรสมาชิก',mCardRenew:'บัตรสมาชิก / ต่ออายุสมาชิก',mCourses:'ค้นหากิจกรรมที่สภาฯ รับรอง',sDash:'ภาพรวมระบบ',sQueue:'คิวงานพิจารณากิจกรรม',sAssign:'Assign งานให้ผู้ตรวจ',sAssess:'ขอประเมินหน่วยคะแนน (ศตน.2)',sCourses:'หลักสูตรขอรับรองจากหน่วยงาน',sRevoke:'ยกเลิกคืนคะแนน',sReport:'รายงานการศึกษาต่อเนื่อง',oDash:'แดชบอร์ดหน่วยงาน',oPrint:'พิมพ์เอกสารรับรองหลักสูตร'};
+const TITLES={oHome:'หน้าหลัก',pExam:'ค้นหาผลสอบ',oNew:'ขอรับรองกิจกรรม',oList:'กิจกรรมของหน่วยงาน',oImport:'นำเข้าคะแนน',oImportNew:'นำเข้าคะแนนสมาชิก',oReport:'รายงานกิจกรรม',sClaim:'พิจารณากิจกรรม',sAssessD:'พิจารณา ศตน.2',sCourse:'พิจารณาหลักสูตร',sUsers:'เจ้าหน้าที่และสิทธิ์',mHome:'หน้าหลัก',mCpd:'แดชบอร์ดหน่วยคะแนน CPD',mAdd:'เพิ่มกิจกรรมการศึกษาต่อเนื่อง',mList:'กิจกรรมของฉัน',mAssess:'ยื่นประเมินหน่วยคะแนน (ศตน.2)',mLicense:'ใบอนุญาตของฉัน',mCard:'บัตรสมาชิก',mCardRenew:'บัตรสมาชิก / ต่ออายุสมาชิก',mCourses:'ค้นหากิจกรรมที่สภาฯ รับรอง',mCal:'ปฏิทินการอบรม',pCal:'ปฏิทินการอบรม',sDash:'ภาพรวมระบบ',sQueue:'คิวงานพิจารณากิจกรรม',sAssign:'Assign งานให้ผู้ตรวจ',sAssess:'ขอประเมินหน่วยคะแนน (ศตน.2)',sCourses:'หลักสูตรขอรับรองจากหน่วยงาน',sRevoke:'ยกเลิกคืนคะแนน',sReport:'รายงานการศึกษาต่อเนื่อง',oDash:'แดชบอร์ดหน่วยงาน',oPrint:'พิมพ์เอกสารรับรองหลักสูตร'};
 const DEF={home:'home',member:'mHome',staff:'sDash',org:'oDash',public:'pSearch'};
 const pState=p=>{const P=PERSONAS[p];return{persona:p,stage:P.stage,claims:P.claims.map(c=>({...c})),slip:false,declared:false};};
 const sumCat=(a,c)=>a.filter(x=>x.cat===c).reduce((s,x)=>s+x.pts,0);
@@ -1602,6 +1668,38 @@ class Component extends DCLogic {
   componentDidUpdate(pp,ps){const S=window.SWCSync;if(!S||!S.live||this._loading)return;const ch={};PERSIST.forEach(k=>{if(this.state[k]!==ps[k]&&this.state[k]!==undefined)ch[k]=this.state[k];});if(Object.keys(ch).length)S.save(ch);}
   componentDidMount(){const S=window.SWCSync;if(S){S.onStatus(st=>this.setState({syncSt:st}));if(S.live){S.load().then(d=>{if(d&&d.empty){S.save(this.persisted(this.state));this.flash('สร้างข้อมูลตั้งต้นใน Google Sheets แล้ว');}else if(d){this._loading=true;this.setState(d,()=>{this._loading=false;});}}).catch(e=>this.flash('เชื่อมต่อฐานข้อมูลไม่สำเร็จ: '+e.message));}}
     const hp=new URLSearchParams((location.hash||'').slice(1));if(hp.get('win')){const p=PERSONAS[hp.get('persona')]?hp.get('persona'):'p3';this.setState({...pState(p),stage:hp.get('stage')||PERSONAS[p].stage,role:'staff',page:hp.get('win'),sel:hp.get('sel'),win:true});return;}const r=this.props.startRole; if(r&&r!=='member') this.setRole(r);}
+
+  calVals(s,PUB){
+    const MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],MF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    const DC={ONSITE:['Onsite','#15306a'],ONLINE:['Online','#1b7a5a'],HYBRID:['Hybrid','#b7791f']};
+    const parse=t=>{const m=String(t).match(/^(\d+)(?:\s*[–-]\s*(\d+))?\s+(\S+)\s+(\d{4})/);if(!m)return null;const mi=MS.indexOf(m[3]);if(mi<0)return null;return{d1:+m[1],d2:+(m[2]||m[1]),m:mi,y:+m[4]};};
+    const modeK=x=>/ออนไลน์|e-Learning/i.test(x)?'ONLINE':/ผสม|Hybrid/i.test(x)?'HYBRID':'ONSITE';
+    const EXTRA=[{id:'CPD-2569-0241',delivery:'ONLINE',title:'การให้คำปรึกษาเชิงระบบแก่ครอบครัว (ออนไลน์)',org:'มูลนิธิเพื่อการพัฒนาเด็ก',date:'15 ธ.ค. 2569',points:6,cat:'หมวด 1'},{id:'CPD-2569-0244',delivery:'HYBRID',title:'การนำเสนอผลงานวิชาการด้านผู้สูงอายุ',org:'คณะสังคมสงเคราะห์ศาสตร์ มหาวิทยาลัยตัวอย่าง',date:'15 ธ.ค. 2569',points:10,cat:'หมวด 1'},{id:'CPD-2569-0198',delivery:'ONSITE',title:'การคุ้มครองเด็กในภาวะวิกฤต',org:'สถาบันพัฒนาครอบครัว',date:'21 ต.ค. 2569',points:6,cat:'หมวด 1'},{id:'CPD-2570-0003',delivery:'ONLINE',title:'สุขภาพจิตชุมชนสำหรับนักสังคมสงเคราะห์',org:'กรมสุขภาพจิต',date:'9 ม.ค. 2570',points:4,cat:'หมวด 2'}];
+    const crs=(s.courses||[]).filter(c=>c.st==='APPROVED').map(c=>({id:c.id,delivery:modeK(c.mode),title:c.name,org:c.org,date:c.date,points:c.pts,cat:'หมวด '+c.cat}));
+    const ev=[...PUB,...EXTRA,...crs].map(e=>{const p=parse(e.date);return p?{...e,...p,c:(DC[e.delivery]||DC.ONSITE)[1],deliv:(DC[e.delivery]||DC.ONSITE)[0]}:null;}).filter(Boolean);
+    const TY=2569,TM=11,TD=4;
+    const y=s.calY||TY,m=s.calM??TM,view=s.calView||'cal',sel=s.calSel||0,mob=s.device==='mobile';
+    const inM=(e,yy,mm)=>e.y===yy&&e.m===mm;
+    const monthEv=ev.filter(e=>inM(e,y,m)).sort((a,b)=>a.d1-b.d1);
+    const setYM=(yy,mm)=>{if(mm<0){mm=11;yy--;}if(mm>11){mm=0;yy++;}this.setState({calY:yy,calM:mm,calSel:0});};
+    const first=new Date(y-543,m,1).getDay(),dim=new Date(y-543,m+1,0).getDate(),n=Math.ceil((first+dim)/7)*7;
+    const cells=Array.from({length:n},(_,i)=>{const d=i-first+1,ok=d>=1&&d<=dim;const es=ok?monthEv.filter(e=>d>=e.d1&&d<=e.d2):[];const isT=ok&&y===TY&&m===TM&&d===TD,isS=ok&&d===sel;
+      return{d:ok?String(d):'',vis:ok?'visible':'hidden',evs:es.slice(0,mob?2:3).map(e=>({title:e.title,short:mob?'•':e.title,c:e.c})),bd:isS?'2px solid #d42a3c':isT?'2px solid #15306a':'1px solid #e1e6ed',bg:isS?'#fff5f6':es.length?'#fbfcfe':'#fff',cur:ok?'pointer':'default',onClick:ok?()=>this.setState({calSel:sel===d?0:d}):undefined};});
+    const listEv=sel?monthEv.filter(e=>sel>=e.d1&&sel<=e.d2):monthEv;
+    const row=(e,i)=>({n:i+1,id:e.id,title:e.title,org:e.org,date:e.date,deliv:e.deliv,c:e.c,pts:e.points,cat:e.cat});
+    const years=[2568,2569,2570,2571];
+    return{views:[['cal','ปฏิทิน'],['tbl','ตาราง']].map(([k,l])=>({label:l,bg:view===k?'#15306a':'#fff',fg:view===k?'#fff':'#15306a',onClick:()=>this.setState({calView:k})})),isCal:view==='cal',isTbl:view==='tbl',
+      prev:()=>setYM(y,m-1),next:()=>setYM(y,m+1),today:()=>this.setState({calY:TY,calM:TM,calSel:TD}),
+      m:String(m),y:String(y),onM:e=>setYM(y,+e.target.value),onY:e=>setYM(+e.target.value,m),
+      monthOpts:MF.map((l,i)=>({v:String(i),l})),yearOpts:years.map(v=>({v:String(v),l:'พ.ศ. '+v})),
+      dows:(mob?['อา','จ','อ','พ','พฤ','ศ','ส']:['อา','จ','อ','พ','พฤ','ศ','ส']).map(t=>({t})),cells,cellH:mob?'54px':'92px',
+      legend:Object.values(DC).map(([t,c])=>({t,c})),
+      listTitle:sel?`กิจกรรมวันที่ ${sel} ${MF[m]} ${y}`:`กิจกรรมในเดือน${MF[m]} ${y}`,hasSel:!!sel,clearSel:()=>this.setState({calSel:0}),
+      list:listEv.map(row),empty:!listEv.length,
+      yearTabs:years.map(v=>({label:String(v),fg:v===y?'#1d2738':'#1f7fb8',bd:v===y?'#1f7fb8':'transparent',onClick:()=>this.setState({calY:v,calSel:0})})),
+      monthBtns:MF.map((l,i)=>{const c=ev.filter(e=>inM(e,y,i)).length,on=i===m;return{label:l,n:String(c),bd:on?'#c21f2f':'#d4dae3',bg:on?'#d42a3c':'#f6f8fb',fg:on?'#fff':'#1d2738',nbg:on?'#fff':'#1d2738',nfg:on?'#d42a3c':'#fff',onClick:()=>this.setState({calM:i,calSel:0})};}),
+      mLabel:MF[m]+' '+y,mList:monthEv.map(row),mEmpty:!monthEv.length};
+  }
   componentWillUnmount(){clearTimeout(this._t);}
   go=(page)=>{this.setState({page,drawer:false,bell:false}); const el=this.scrollRef.current; if(el) el.scrollTop=0; try{window.scrollTo(0,0)}catch(e){}};
   setRole=(role)=>this.setState({role,page:role==='org'&&this.state.orgType!=='non'?'oHome':DEF[role],drawer:false,bell:false,modal:null});
@@ -1760,7 +1858,7 @@ class Component extends DCLogic {
     const addLines=lines=>setD(x=>{const rows=x.rows.slice();let dup=0;lines.forEach(raw=>{const m=findM(raw);if(rows.some(r=>(m&&r.k===m.k)||(!m&&r.raw===raw))){dup++;return;}rows.push({raw,k:m?m.k:null});});if(dup)toast('ข้ามรายการซ้ำ '+dup+' รายการ');return{...x,rows};});
     const onw={code:'IMP-2569-'+String(imps.length+1).padStart(3,'0'),back:()=>go('oImport'),course:d.course,opts:appr.map(k=>({v:k.id,l:k.name})),onCourse:e=>setD(x=>({...x,course:e.target.value})),
       add:()=>{const t=(this.linesRef.current&&this.linesRef.current.value||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);if(!t.length)return toast('กรุณาใส่เลขที่บัตรประชาชนหรือเลขใบอนุญาตอย่างน้อย 1 รายการ');addLines(t);if(this.linesRef.current)this.linesRef.current.value='';},
-      sample:()=>{if(this.linesRef.current)this.linesRef.current.value='3101700000001\n6203-1180\n6203-0942\n6510-2231\n6599-9999';},
+      sample:()=>{if(this.linesRef.current)this.linesRef.current.value='3101700000001\n1180\n942\n2231\n9999';},
       rows:d.rows.map((r,i)=>({raw:r.raw,name:r.k?MEMS[r.k].name:'-',st:r.k?{t:'พบในระบบ',bg:'#e3f3e9',fg:'#1b6a41'}:{t:'ไม่พบ · จะไม่นำเข้า',bg:'#fbe4e6',fg:'#a3202f'},onDel:()=>setD(x=>({...x,rows:x.rows.filter((y,j)=>j!==i)}))})),
       n:d.rows.length,found,miss:d.rows.length-found,empty:!d.rows.length,has:d.rows.length>0,ok:!!d.ok,onOk:e=>setD(x=>({...x,ok:e.target.checked})),btnBg:found&&d.ok?'#1b6a41':'#9aa7b8',
       k:{name:kk.name||'-',date:kk.date||'-',hours:kk.hours||0,item:ke.item,pts:kk.pts||0},
@@ -1985,7 +2083,8 @@ class Component extends DCLogic {
     const c1=sumCat(approved,1),c2=sumCat(approved,2),p1=sumCat(pend,1),p2=sumCat(pend,2);
     const typesUsed=new Set(approved.map(c=>c.type)).size;
     const winOpen=lic0.days<=180;
-    const condRaw=[[c1>=40,'หมวด 1 ครบ 40 หน่วย',`มี ${c1} หน่วย`],[c2>=10,'หมวด 2 ครบ 10 หน่วย',`มี ${c2} หน่วย`],[typesUsed>=2,'อย่างน้อย 2 ประเภทกิจกรรม',`ใช้ ${typesUsed} ประเภท`],[needs.length===0,'ไม่มีรายการค้างส่งเอกสาร',needs.length?`ค้าง ${needs.length} รายการ`:'ไม่มี'],[winOpen,'ใบอนุญาตเหลืออายุไม่เกิน 180 วัน',`เหลือ ${lic0.days} วัน`]];
+    const memExp=!!s.memExp;const memExpDate=memExp?'30 พ.ย. 2569':'31 ธ.ค. 2570',memIssued=memExp?'1 ธ.ค. 2564':'1 ม.ค. 2566';
+    const condRaw=[[!memExp,'สมาชิกภาพยังไม่หมดอายุ',memExp?`หมดอายุ ${memExpDate} · ต่ออายุก่อน`:`หมดอายุ ${memExpDate}`],[c1>=40,'หมวด 1 ครบ 40 หน่วย',`มี ${c1} หน่วย`],[c2>=10,'หมวด 2 ครบ 10 หน่วย',`มี ${c2} หน่วย`],[typesUsed>=2,'อย่างน้อย 2 ประเภทกิจกรรม',`ใช้ ${typesUsed} ประเภท`],[needs.length===0,'ไม่มีรายการค้างส่งเอกสาร',needs.length?`ค้าง ${needs.length} รายการ`:'ไม่มี'],[winOpen,'ใบอนุญาตเหลืออายุไม่เกิน 180 วัน',`เหลือ ${lic0.days} วัน`]];
     const allOk=condRaw.every(c=>c[0]);
     const conds=condRaw.map(c=>({label:c[1],detail:c[2],icon:c[0]?'check':'close',bg:c[0]?'#e3f3e9':'#fbe4e6',fg:c[0]?'#1b6a41':'#a3202f'}));
     const eff=s.stage==='cycle'?(allOk?'ready':'collect'):s.stage;
@@ -2014,13 +2113,13 @@ class Component extends DCLogic {
     const listTabs=[['all','ทั้งหมด'],['pend','รอพิจารณา'],['need','ขอเอกสารเพิ่ม'],['ok','อนุมัติแล้ว'],['rej','ไม่อนุมัติ']].map(([k,l])=>{const on=s.listTab===k;return{label:l,n:s.claims.filter(FT[k]).length,bd:on?'#15306a':'#cfd8e3',bg:on?'#15306a':'#fff',fg:on?'#fff':'#13202f',onClick:()=>this.setState({listTab:k})};});
     const listRows=s.claims.filter(FT[s.listTab]).map(row);
     const byType=[1,2,3,4].map(n=>{const a=approved.filter(c=>c.type===n);return{name:`${n}. ${TYPES[n]}`,n:a.length,c1:sumCat(a,1),c2:sumCat(a,2)};});
-    const asx={blocked:eff==='collect',canApply:eff==='ready',submitted:eff==='submitted',passed:eff==='pay'||eff==='paywait',fresh:eff==='done',declared:s.declared,btnBg:s.declared?'#15306a':'#9aa7b8'};
+    const asx={memExp:memExp&&eff==='collect',blocked:eff==='collect'&&!memExp,canApply:eff==='ready',submitted:eff==='submitted',passed:eff==='pay'||eff==='paywait',fresh:eff==='done',declared:s.declared,btnBg:s.declared?'#15306a':'#9aa7b8'};
     const lp={collect:['collect','ready','submitted'].includes(eff),pay:eff==='pay',wait:eff==='paywait',done:eff==='done',btn:{collect:'ไปสะสมหน่วยคะแนน',ready:'ยื่น ศตน.2',submitted:'ดูสถานะ ศตน.2'}[eff],onClick:eff==='collect'?toCpd:toAssess,
       slipText:s.slip?'✓ สลิปโอนเงิน-1000.jpg':'ยังไม่ได้แนบสลิป',slipBd:s.slip?'#b9dfc7':'#cfd8e3',slipBg:s.slip?'#f4fbf6':'#fff',sendBg:s.slip?'#15306a':'#9aa7b8'};
     const licBar=eff==='done'?{t:'ใบอนุญาตฉบับใหม่ · มีผล 1 เม.ย. 2570',bg:'#15306a'}:winOpen?{t:`ใกล้หมดอายุ · เหลือ ${lic0.days} วัน`,bg:'#b7791f'}:{t:'ใบอนุญาตปกติ',bg:'#1b6a41'};
     const mt=P.mtype||(hasCpd?'สามัญ':'สมทบ');const isAssoc=mt==='สมทบ';const isOrgM=mt==='วิสามัญ';const isHon=mt==='กิตติมศักดิ์';
-    const m=isAssoc?{name:'นางสาวสุดา ใจงาม',type:'สมทบ',no:'สม.2566-04412',pills:[{t:'สมาชิกสมทบ',bg:'rgba(255,255,255,.16)',fg:'#fff'},{t:'สมาชิกภาพถึง 31 ธ.ค. 2570',bg:'rgba(255,255,255,.16)',fg:'#fff'}]}
-      :{name:'สค.ร. สมหญิง รักงาน',type:'สามัญ',no:'สม.2560-00871',pills:[{t:'สมาชิกสามัญ',bg:'rgba(255,255,255,.16)',fg:'#fff'},{t:'ใบอนุญาต '+lic0.no,bg:'rgba(255,255,255,.16)',fg:'#fff'},{t:winOpen?'ใกล้หมดอายุ':'ใบอนุญาตปกติ',bg:winOpen?'#fdf1d6':'#e3f3e9',fg:winOpen?'#875800':'#1b6a41'}]};
+    const m=isAssoc?{name:'นางสาวสุดา ใจงาม',type:'สมทบ',no:'4412',pills:[{t:'สมาชิกสมทบ',bg:'rgba(255,255,255,.16)',fg:'#fff'},{t:'สมาชิกภาพถึง 31 ธ.ค. 2570',bg:'rgba(255,255,255,.16)',fg:'#fff'}]}
+      :{name:'สค.ร. สมหญิง รักงาน',type:'สามัญ',no:'2871',pills:[{t:'สมาชิกสามัญ',bg:'rgba(255,255,255,.16)',fg:'#fff'},{t:'ใบอนุญาต '+lic0.no,bg:'rgba(255,255,255,.16)',fg:'#fff'},{t:winOpen?'ใกล้หมดอายุ':'ใบอนุญาตปกติ',bg:winOpen?'#fdf1d6':'#e3f3e9',fg:winOpen?'#875800':'#1b6a41'}]};
     const _w='rgba(255,255,255,.16)';if(isOrgM)Object.assign(m,{name:'มูลนิธิพัฒนาเด็กและครอบครัว',type:'วิสามัญ',no:'วส.2563-00012',pills:[{t:'สมาชิกวิสามัญ (องค์กร)',bg:_w,fg:'#fff'},{t:'สมาชิกภาพถึง 31 ธ.ค. 2570',bg:_w,fg:'#fff'}]});if(isHon)Object.assign(m,{name:'ศ.ดร.วิมลรัตน์ ประเสริฐสุข',type:'กิตติมศักดิ์',no:'กศ.2565-007',pills:[{t:'สมาชิกกิตติมศักดิ์',bg:_w,fg:'#fff'},{t:'ดำรงสถานะ · ไม่มีกำหนดหมดอายุ',bg:'#e3f3e9',fg:'#1b6a41'}]});
     const card=isAssoc?{base:'#fff8ef',text:'#3b1d06',grad:'linear-gradient(135deg,#ffe2b8 0%,#f7b267 45%,#e07b39 80%,#b8541f 100%)'}:{base:'#f5fdfc',text:'#0d2b33',grad:'linear-gradient(135deg,#bdeee5 0%,#5fbcc9 42%,#2a93a8 75%,#17677a 100%)'};
     const stub=(l)=>()=>go('x:'+l);
@@ -2054,15 +2153,15 @@ class Component extends DCLogic {
     const unassigned=s.queue.filter(q=>!q.rv&&q.status==='PENDING').length;
     const queueOpen=s.queue.filter(q=>q.status==='PENDING'||q.status==='REVIEW').length;
     const demoKey={submitted:'SUB',pay:'PAY',paywait:'SLIP',done:'DONE'}[s.stage];
-    const demoRow=hasCpd&&demoKey?{id:'ศตน2-69-031',member:'สค.ร. สมหญิง รักงาน',lic:'6512-0458',c1:44,c2:12,types:4,date:'3 ธ.ค. 2569',st:demoKey,demo:true}:null;
+    const demoRow=hasCpd&&demoKey?{id:'ศตน2-69-031',member:'สค.ร. สมหญิง รักงาน',lic:'3458',c1:44,c2:12,types:4,date:'3 ธ.ค. 2569',st:demoKey,demo:true}:null;
     const aAll=(demoRow?[demoRow]:[]).concat(s.arows);
     const aWait=aAll.filter(a=>a.st==='SUB'||a.st==='SLIP').length;
     const crWait=s.courses.filter(c=>c.st==='WAIT').length;
     let navGroups=[];
     if(role==='member'){
       navGroups=[{hasLabel:false,items:[NI('home','หน้าหลัก','mHome')]},{hasLabel:true,label:'บริการสมาชิก',items:[NI('badge',isOrgM?'ใบรับรองสมาชิกวิสามัญ':'บัตรสมาชิก',isOrgM?'x:ใบรับรองสมาชิกวิสามัญ':'mCard')].concat(hasCpd?[NI('workspace_premium','ใบอนุญาตของฉัน','mLicense',eff==='pay'?1:0)]:[]).concat([NI('person','ข้อมูลของฉัน','x:ข้อมูลของฉัน'),NI('how_to_reg','สมัครสมาชิก','x:สมัครสมาชิก'),NI('drive_file_rename_outline','ขอเปลี่ยนชื่อ-นามสกุล','x:ขอเปลี่ยนชื่อ-นามสกุล'),NI('swap_horiz','เปลี่ยนประเภทสมาชิก','x:เปลี่ยนประเภทสมาชิก'),NI('edit_note','สมัครสอบข้อเขียน/สัมภาษณ์','x:สมัครสอบข้อเขียน/สัมภาษณ์'),NI('volunteer_activism','สวัสดิการสมาชิก','x:สวัสดิการสมาชิก'),NI('receipt_long','ใบเสร็จของฉัน','x:ใบเสร็จของฉัน')])}];
-      if(hasCpd) navGroups.push({hasLabel:true,label:'การศึกษาต่อเนื่อง',items:[NI('monitoring','แดชบอร์ด CPD','mCpd'),NI('add_task','เพิ่มกิจกรรม','mAdd'),NI('checklist','กิจกรรมของฉัน','mList',needs.length),NI('assignment_turned_in','ยื่นประเมิน ศตน.2','mAssess'),NI('menu_book','หลักสูตรที่สภาฯ รับรอง','mCourses')]});
-      else navGroups.push({hasLabel:true,label:'ข้อมูล',items:[NI('menu_book','หลักสูตรที่สภาฯ รับรอง','mCourses')]});
+      if(hasCpd) navGroups.push({hasLabel:true,label:'การศึกษาต่อเนื่อง',items:[NI('monitoring','แดชบอร์ด CPD','mCpd'),NI('add_task','เพิ่มกิจกรรม','mAdd'),NI('checklist','กิจกรรมของฉัน','mList',needs.length),NI('assignment_turned_in','ยื่นประเมิน ศตน.2','mAssess'),NI('menu_book','หลักสูตรที่สภาฯ รับรอง','mCourses'),NI('calendar_month','ปฏิทินการอบรม','mCal')]});
+      else navGroups.push({hasLabel:true,label:'ข้อมูล',items:[NI('menu_book','หลักสูตรที่สภาฯ รับรอง','mCourses'),NI('calendar_month','ปฏิทินการอบรม','mCal')]});
       navGroups.push({hasLabel:true,label:'บัญชี',items:[NI('shield_person','ข้อมูลส่วนบุคคล (PDPA)','x:ข้อมูลส่วนบุคคล (PDPA)'),NI('lock','เปลี่ยนรหัสผ่าน','x:เปลี่ยนรหัสผ่าน')]});
     } else if(role==='staff'){
       const nUn=s.cq.filter(c=>c.status==='PENDING'&&!c.rv).length+s.as2.filter(a=>a.st==='SUB'&&!a.rv).length+s.courses.filter(k=>k.st==='WAIT'&&!(s.crAsg||{})[k.id]).length;
@@ -2099,7 +2198,7 @@ class Component extends DCLogic {
     // --- original-style cards (swc-web-flat) ---
     Object.assign(m,isHon?{nameTh:'ศ.ดร.วิมลรัตน์ ประเสริฐสุข',nameEn:'Prof. Wimonrat Prasertsuk, Ph.D.',idNo:'ผู้ทรงคุณวุฒิด้านสังคมสงเคราะห์ศาสตร์'}:isOrgM?{nameTh:'มูลนิธิพัฒนาเด็กและครอบครัว',nameEn:'Child and Family Development Foundation',idNo:'0-9940-00123-45-6'}:isAssoc?{nameTh:'นางสาว สุดา ใจงาม',nameEn:'Miss Suda Jaingam',idNo:'1-1037-00412-55-0'}:{nameTh:'นางสาว สมหญิง รักงาน',nameEn:'Miss Somying Rakngan',idNo:'3-1012-00458-12-3'});
     const sideTabs=(key)=>[['front','หน้าบัตร'],['back','หลังบัตร']].map(([k,l])=>{const on=(s[key]||'front')===k;return{label:l,bd:on?'#15306a':'#cfd8e3',bg:on?'#15306a':'#fff',fg:on?'#fff':'#5b6878',onClick:()=>this.setState({[key]:k})};});
-    const mc={tabs:sideTabs('cardSide'),front:(s.cardSide||'front')==='front',back:s.cardSide==='back',issued:'1 ม.ค. 2565',exp:'31 ธ.ค. 2569',no:m.no,noLabel:'เลขที่สมาชิก',noEn:'Membership No.',
+    const mc={tabs:sideTabs('cardSide'),front:(s.cardSide||'front')==='front',back:s.cardSide==='back',issued:memIssued,exp:memExpDate,no:m.no,noLabel:'เลขที่สมาชิก',noEn:'Membership No.',
       titleTh:isAssoc?'สมาชิกสมทบสภาวิชาชีพสังคมสงเคราะห์':'สมาชิกสามัญสภาวิชาชีพสังคมสงเคราะห์',titleEn:isAssoc?'Social Work Professions Council Associate Member':'Social Work Professions Council Member',
       base:isAssoc?'#fff8f7':'#fbfcfe',text:isAssoc?'#3a1210':'#2b2205',grad:isAssoc?'linear-gradient(135deg,#ffd6d1 0%,#ef9086 42%,#d1453a 75%,#8f231d 100%)':'linear-gradient(135deg,#fcefb8 0%,#e8c158 42%,#cf9a24 75%,#a97914 100%)'};
     if(isHon)Object.assign(mc,{titleTh:'สมาชิกกิตติมศักดิ์สภาวิชาชีพสังคมสงเคราะห์',titleEn:'Social Work Professions Council Honorary Member',base:'#f6f9fe',text:'#0f1f45',grad:'linear-gradient(135deg,#c7d7f2 0%,#6f93cf 42%,#2f5aa8 75%,#15306a 100%)',exp:'ไม่มีกำหนด',issued:'1 ก.ค. 2565',noLabel:'เลขทะเบียน',noEn:'Honorary No.'});
@@ -2116,7 +2215,7 @@ class Component extends DCLogic {
     const mrState=s.memRenew||'idle',dur=s.memDur||'5';
     const memHist=[];
     if(mrState!=='idle') memHist.push(HR('ต่ออายุสมาชิก','3 ธ.ค. 2569','เลขที่คำขอ MRN-2569-0517',mrState==='pay'?{t:'รอชำระเงิน',bg:'#fdf1d6',fg:'#875800'}:{t:'รอตรวจสอบ',bg:'#e5eefa',fg:'#15306a'}));
-    memHist.push(HR('ต่ออายุสมาชิก','12 ม.ค. 2565','เลขที่คำขอ MRN-2565-0042',{t:'ต่ออายุสำเร็จ',bg:'#e3f3e9',fg:'#1b6a41'},'','ดูใบเสร็จ',()=>{}));
+    memHist.push(HR('ต่ออายุสมาชิก',memExp?'25 พ.ย. 2564':'20 ธ.ค. 2565',memExp?'เลขที่คำขอ MRN-2564-0377':'เลขที่คำขอ MRN-2565-0042',{t:'ต่ออายุสำเร็จ',bg:'#e3f3e9',fg:'#1b6a41'},'','ดูใบเสร็จ',()=>{}));
     const mr={idle:mrState==='idle'&&!isHon,pay:mrState==='pay',wait:mrState==='wait',dur,fee:fees[dur].toLocaleString(),opts:Object.keys(fees).map(k=>({v:k,l:`${k} ปี — ${fees[k].toLocaleString()} บาท`})),onDur:e=>this.setState({memDur:e.target.value}),
       submit:()=>{this.setState({memRenew:'pay'});this.flash('ยื่นต่ออายุสำเร็จ เลขที่คำขอ MRN-2569-0517 กรุณาแนบสลิป');},attach:()=>this.setState({memSlip:true}),slipText:s.memSlip?'สลิปโอนเงิน.jpg':'ยังไม่ได้เลือกไฟล์',slipColor:s.memSlip?'#1b6a41':'#5b6878',
       send:()=>{if(!s.memSlip){this.flash('กรุณาเลือกไฟล์สลิปก่อน');return;}this.setState({memRenew:'wait'});this.flash('แนบสลิปสำเร็จ กรุณารอเจ้าหน้าที่ตรวจสอบ');}};
@@ -2145,7 +2244,8 @@ class Component extends DCLogic {
       list:pList.map(p=>({...p,itemFull:p.item,deliv:DL[p.delivery],st:{t:PST[p.status][0],bg:PST[p.status][1],fg:PST[p.status][2]}})),empty:!pList.length};
     const ROLES=[['home','หน้าแรก'],['member','สมาชิก'],['staff','เจ้าหน้าที่ / ผู้ตรวจ'],['org','หน่วยงานจัดอบรม'],['public','หน้าสาธารณะ']];
     const extra=this.extraVals?this.extraVals({s,go,aAll,demoRow}):{};
-    return {
+    const cal=this.calVals(s,PUB);
+    return {cal,
       ...(()=>{const S=window.SWCSync,live=!!(S&&S.live),st=s.syncSt;return live?{syncLabel:st==='saving'?'กำลังบันทึก…':st==='loading'?'กำลังโหลด…':st==='error'?'เชื่อมต่อไม่สำเร็จ':'ข้อมูลจริง · Google Sheets',syncBg:st==='error'?'#fbe4e6':'#e3f3e9',syncFg:st==='error'?'#a3202f':'#1b6a41',syncTip:'บันทึกอัตโนมัติผ่าน Apps Script'}:{syncLabel:'โหมดเดโม',syncBg:'rgba(255,255,255,.1)',syncFg:'#c9d5ec',syncTip:'ตั้งค่า config.js mode: live เพื่อเชื่อม Google Sheets'};})(),
       showBar:(this.props.showPresenterBar??true)&&!s.win,
       roles:ROLES.map(([k,l])=>({label:l,bg:role===k?'#fff':'transparent',fg:role===k?'#0c1630':'#c9d5ec',onClick:()=>this.setRole(k)})),
@@ -2161,8 +2261,8 @@ class Component extends DCLogic {
       title,v,legacy,stubIcon:'construction',
       hasBell:notifs.length>0,bellCount:notifs.length,bellOpen:s.bell,toggleBell:()=>this.setState({bell:!s.bell}),notifs,noNotifs:!notifs.length,
       userName:users[0],userRole:users[1],avatar:users[2],
-      pubTabs:[['pSearch','ตรวจสอบสมาชิก'],['pCourses','หลักสูตรที่รับรอง'],['pExam','ผลสอบข้อเขียน']].map(([k,l])=>({label:l,bg:pg===k?'#e5eefa':'transparent',fg:pg===k?'#15306a':'#3b4b63',onClick:()=>go(k)})),goLogin:()=>this.setRole('home'),
-      m,card,hasCpd,homeCpd,cpd,tiles,todos,goCard:()=>go('mCard'),goAdd:toAdd,goList:()=>go('mList'),goCpd:toCpd,goLicense:toLic,
+      pubTabs:[['pSearch','ตรวจสอบสมาชิก'],['pCourses','หลักสูตรที่รับรอง'],['pCal','ปฏิทินการอบรม'],['pExam','ผลสอบข้อเขียน']].map(([k,l])=>({label:l,bg:pg===k?'#e5eefa':'transparent',fg:pg===k?'#15306a':'#3b4b63',onClick:()=>go(k)})),goLogin:()=>this.setRole('home'),
+      m,card,hasCpd,homeCpd,cpd,tiles,todos,goCard:()=>go('mCard'),goRenewMem:()=>go('mCardRenew'),memIssued,memExpDate,memExpVal:memExp?'exp':'ok',onMemExp:e=>this.setState({memExp:e.target.value==='exp'}),goAdd:toAdd,goList:()=>go('mList'),goCpd:toCpd,goLicense:toLic,
       lic,steps,bn,hasNeed:needs.length>0,needList:needs.map(row),meters,types,recent,noClaims:!s.claims.length,conds,
       add,evid,typeOpts:[1,2,3,4].map(n=>({v:String(n),l:`ประเภทที่ ${n} · ${TYPES[n]}`})),itemOpts:CATALOG.filter(c=>c.type===it.type).map(c=>({v:c.code,l:`${c.code} ${c.name}`})),varOpts:it.variants.map((x,i)=>({v:String(i),l:x[0]})),
       onType:e=>{const f=CATALOG.find(c=>c.type===Number(e.target.value));setAdd({item:f.code,variant:0,amount:f.amount});},

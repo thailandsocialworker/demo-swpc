@@ -9,16 +9,16 @@
   function seed() {
     return {
       profile: {
-        profile_kind: 'person', member_no: 'สม.2560-00871', member_type: 'สามัญ', member_status: 'ปกติ', status: 'ปกติ',
-        prefix_th: 'นางสาว', first_name_th: 'สมหญิง', last_name_th: 'รักงาน', prefix_en: 'Miss', first_name_en: 'Somying', last_name_en: 'Rakngan',
+        profile_kind: 'person', member_no: '2871', member_type: 'สามัญ', member_status: 'ปกติ', status: 'ปกติ',
+        prefix_th: 'สค.ร.', first_name_th: 'สมหญิง', last_name_th: 'รักงาน', prefix_en: 'Miss', first_name_en: 'Somying', last_name_en: 'Rakngan',
         national_id: '3101200045812', dob: '1988-05-14', gender: 'หญิง', religion: 'พุทธ', ethnicity: 'ไทย', nationality: 'ไทย',
         phone: '081-234-5678', email: 'somying@example.com', line_id: 'somying.sw', work_status: 'ทำงาน',
         workplace_name: 'โรงพยาบาลชุมชนตัวอย่าง', position: 'นักสังคมสงเคราะห์ชำนาญการ',
         addr_current_house_no: '99/12', addr_current_moo: '4', addr_current_road: 'ราชวิถี', addr_current_zipcode: '10400', addr_current_province: 'กรุงเทพมหานคร', addr_current_district: 'ราชเทวี', addr_current_subdistrict: 'ทุ่งพญาไท',
         addr_registered_house_no: '99/12', addr_registered_road: 'ราชวิถี', addr_registered_zipcode: '10400',
         education_json: JSON.stringify([{ level: 'ปริญญาตรี', degree: 'สังคมสงเคราะห์ศาสตรบัณฑิต', institution: 'มหาวิทยาลัยธรรมศาสตร์', year: '2553' }, { level: 'ปริญญาโท', degree: 'สังคมสงเคราะห์ศาสตรมหาบัณฑิต', institution: 'มหาวิทยาลัยธรรมศาสตร์', year: '2558' }]),
-        applied_date: iso('2017-03-01'), membership_expire_date: iso('2026-12-31'),
-        license_no: '6512-0458', license_status: 'ปกติ', license_issue_date: iso('2022-04-01'), license_expire_date: iso('2027-03-31'),
+        applied_date: iso('2017-03-01'), membership_expire_date: iso('2027-12-31'), membership_issue_date: iso('2023-01-01'),
+        license_no: '3458', license_status: 'ปกติ', license_issue_date: iso('2022-04-01'), license_expire_date: iso('2027-03-31'),
         photo_url: '', photo_public_consent: 'true', use_professional_prefix: 'true'
       },
       changes: [
@@ -28,7 +28,7 @@
       applications: [
         { application_id: 'APP-2560-0871', type: 'สมัครสมาชิก', applicant_type: 'สามัญ', submitted_at: iso('2017-02-20'), status: 'อนุมัติแล้ว', fee_amount: 1000, reviewed_at: iso('2017-03-01') },
         { application_id: 'NC-2569-0042', type: 'เปลี่ยนชื่อ-นามสกุล', applicant_type: 'สามัญ', submitted_at: iso('2026-08-12'), status: 'อนุมัติแล้ว', fee_amount: 0, ref_data_json: JSON.stringify({ old_name: 'นางสาวสมหญิง ทองดี', new_name: 'นางสาวสมหญิง รักงาน' }) },
-        { application_id: 'REN-2566-0412', type: 'ต่ออายุสมาชิก', applicant_type: 'สามัญ', submitted_at: iso('2022-01-12'), status: 'ต่ออายุสำเร็จ', fee_amount: 1000 }
+        { application_id: 'MRN-2565-0042', type: 'ต่ออายุสมาชิก', applicant_type: 'สามัญ', submitted_at: iso('2022-12-20'), status: 'ต่ออายุสำเร็จ', fee_amount: 1000 }
       ],
       examRounds: [
         { round_id: 'R-W-2-2569', exam_type: 'ข้อเขียน', round_label: 'สอบข้อเขียน รอบ 2/2569', exam_date: iso('2026-12-20'), open_date: iso('2026-11-01'), close_date: iso('2026-12-10'), status: 'เปิดรับสมัคร', fee_per_subject: 500 },
@@ -47,7 +47,7 @@
         { welfare_id: 'W-2569-0015', welfare_type: 'สวัสดิการหรือบริการอื่นๆ ตามที่คณะอนุกรรมการสวัสดิการอนุมัติ', requested_at: iso('2026-11-20'), incident_date: iso('2026-11-10'), description: 'ขอรับการสนับสนุนค่าอบรม', status: 'รอพิจารณา' }
       ],
       receipts: [
-        { payment_id: 'PM-2569-0201', ref_type: 'ต่ออายุสมาชิก', ref_id: 'REN-2569-0517', amount: 1000, paid_at: iso('2026-01-12'), channel: 'พร้อมเพย์ (QR PromptPay)', receipt_no: 'RC-2569-000201', status: 'ชำระแล้ว' },
+        { payment_id: 'PM-2565-0420', ref_type: 'ต่ออายุสมาชิก', ref_id: 'MRN-2565-0042', amount: 1000, paid_at: iso('2022-12-21'), channel: 'พร้อมเพย์ (QR PromptPay)', receipt_no: 'RC-2565-000420', status: 'ชำระแล้ว' },
         { payment_id: 'PM-2565-0311', ref_type: 'ขึ้นทะเบียนรับใบอนุญาต', ref_id: 'LIC-2565-0311', amount: 1000, paid_at: iso('2022-03-20'), channel: 'โอนเงินผ่านธนาคาร', receipt_no: 'RC-2565-000311', status: 'ชำระแล้ว' },
         { payment_id: 'PM-2564-0118', ref_type: 'สมัครสอบข้อเขียน', ref_id: 'EX-2564-0118', amount: 1000, paid_at: iso('2021-10-06'), channel: 'Mobile Banking', receipt_no: 'RC-2564-000118', status: 'ชำระแล้ว' }
       ],
@@ -86,7 +86,7 @@
     submitExamApplication: function (d, p) { var a = { application_id: id('EX'), applicant_type: p.exam_type || 'ข้อเขียน', exam_type: p.exam_type || 'ข้อเขียน', submitted_at: new Date().toISOString(), status: 'รอชำระเงิน', fee_amount: 1000, round: d.examRounds[0], ref_data_json: '{}', documents_json: '[]' }; d.examApps.unshift(a); return a; },
     updateExamApplication: function () { return { ok: true }; },
     getExamCertificate: function () { return { url: '#' }; },
-    publicExamResult: function () { return { found: true, name: 'นางสาวสมหญิง รักงาน', results: [{ subject: 'วิชาที่ 1', score: 72, pass: true }, { subject: 'วิชาที่ 2', score: 68, pass: true }] }; },
+    publicExamResult: function () { return { found: true, name: 'สค.ร. สมหญิง รักงาน', results: [{ subject: 'วิชาที่ 1', score: 72, pass: true }, { subject: 'วิชาที่ 2', score: 68, pass: true }] }; },
     listMyBeneficiaries: function (d) { return d.beneficiaries; },
     addBeneficiary: function (d, p) { var b = Object.assign({ beneficiary_id: id('B') }, p); delete b.action; delete b.token; d.beneficiaries.push(b); return b; },
     updateBeneficiary: function (d, p) { d.beneficiaries.forEach(function (b) { if (b.beneficiary_id === p.beneficiary_id) Object.assign(b, p); }); return { ok: true }; },
@@ -105,7 +105,7 @@
     exportMyPersonalData: function (d) { return { json: JSON.stringify(d.profile, null, 2) }; },
     changeMyPassword: function () { return { ok: true }; },
     uploadDocument: function (d, p) { return { url: '#demo-file', name: p.fileName || 'demo.pdf' }; },
-    getMyCard: function (d) { return { isOrg: false, isHonorary: false, profile: d.profile, card: { issued_at: iso('2022-01-01'), qr_token: 'demo' }, signatory: { name: 'นายกสภาวิชาชีพสังคมสงเคราะห์', position: 'นายกสภาวิชาชีพสังคมสงเคราะห์' }, renewalApplications: [], payments: d.receipts }; },
+    getMyCard: function (d) { return { isOrg: false, isHonorary: false, profile: d.profile, card: { issued_at: iso('2023-01-01'), qr_token: 'demo' }, signatory: { name: 'นายกสภาวิชาชีพสังคมสงเคราะห์', position: 'นายกสภาวิชาชีพสังคมสงเคราะห์' }, renewalApplications: [], payments: d.receipts }; },
     generateOrgCertificatePdf: function () { return { url: '#' }; }
   };
   window.SWC_DEMO_API = function (action, payload) {
