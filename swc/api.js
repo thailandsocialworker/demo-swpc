@@ -392,10 +392,10 @@ const Auth = {
     try { sessionStorage.removeItem('swc_pdpa_ok'); } catch (e) {}
   },
   isLoggedIn() { return !!this.getToken(); },
-  requireLogin(redirectTo = '/index.html') {
+  requireLogin(redirectTo = 'index.html') {
     if (!this.isLoggedIn()) window.location.href = redirectTo;
   },
-  requireRole(roles, redirectTo = '/index.html') {
+  requireRole(roles, redirectTo = 'index.html') {
     this.requireLogin(redirectTo);
     if (!roles.includes(this.getRole())) {
       alert('บัญชีนี้ไม่มีสิทธิ์เข้าถึงหน้านี้');
@@ -429,7 +429,7 @@ async function apiCall(action, payload = {}) {
   if (!json.ok) {
     if (String(json.error).includes('token หมดอายุ')) {
       Auth.clear();
-      window.location.href = '/index.html';
+      window.location.href = 'index.html';
     }
     throw new Error(json.error || 'เกิดข้อผิดพลาดไม่ทราบสาเหตุ');
   }
