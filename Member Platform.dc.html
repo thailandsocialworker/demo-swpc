@@ -1900,7 +1900,9 @@ input,select,textarea,button{font-family:inherit}
         <div style="display:flex;justify-content:flex-end;margin-top:36px"><div style="text-align:center;font-size:13px"><div style="width:180px;border-top:1px solid #13202f;margin-bottom:6px"></div>นายกสภาวิชาชีพสังคมสงเคราะห์</div></div>
       </div>
     </sc-if>
+      <sc-if value="{{ mobBar }}"><nav style="position:sticky;bottom:0;z-index:30;margin-top:auto;display:flex;background:#15306a;border-top:1px solid rgba(255,255,255,.12);padding:6px 4px calc(8px + env(safe-area-inset-bottom))"><sc-for list="{{ mobTabs }}" as="t"><button onClick="{{ t.onClick }}" style="flex:1;min-width:0;border:none;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;color:{{ t.fg }};font-weight:{{ t.fw }};font-size:11px"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">{{ t.icon }}</span><span style="max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.label }}</span></button></sc-for></nav></sc-if>
   </main>
+
 </div>
 </sc-if>
 
@@ -3650,7 +3652,7 @@ const RDEF='R-I-4-2569';const ivR=EX_ROUNDS_BASE.filter(r=>r.type==='สัม�
       devs:[['desktop','Desktop','desktop_windows'],['mobile','Mobile','smartphone']].map(([k,l,i])=>({label:l,icon:i,bg:s.device===k?'#fff':'transparent',fg:s.device===k?'#0c1630':'#c9d5ec',onClick:()=>this.setState({device:k,drawer:false})})),
       stagePad:mob?'24px 12px 40px':'0',frameW:mob?'390px':'100%',frameH:mob?'820px':'auto',frameBorder:mob?'10px solid #0c1630':'none',frameR:mob?'46px':'0',frameOv:mob?'hidden':'visible',frameShadow:mob?'0 30px 60px -20px rgba(12,22,48,.45)':'none',scrollOv:mob?'auto':'visible',scrollRef:this.scrollRef,
       fixPos:mob?'absolute':'fixed',
-      isHome:role==='home',home:this.homeVals(mob),isPublic:role==='public',isApp:role!=='public'&&role!=='home',isDesktop:!mob,isMobile:mob,showSide:!mob&&!s.sideHidden,sideIcon:s.sideHidden?'menu':'menu_open',toggleSide:()=>this.setState(x=>({sideHidden:!x.sideHidden})),
+      isHome:role==='home',home:this.homeVals(mob),isPublic:role==='public',isApp:role!=='public'&&role!=='home',isDesktop:!mob,isMobile:mob,mobBar:!!mob&&role!=='public'&&role!=='home',mobTabs:(()=>{const flat=[].concat(...navGroups.map(g=>g.items));const pick=role==='member'?['mHome','mCard','oCert','mLicense','mCpd'].map(p=>flat.find(it=>it.page===p)).filter(Boolean):flat.slice(0,4);return pick.map(it=>({label:it.label,icon:it.icon,fg:it.fg,fw:it.fw,onClick:it.onClick})).concat([{label:'เมนู',icon:'menu',fg:'#c9d5ec',fw:400,onClick:()=>this.setState({drawer:true})}]);})(),showSide:!mob&&!s.sideHidden,sideIcon:s.sideHidden?'menu':'menu_open',toggleSide:()=>this.setState(x=>({sideHidden:!x.sideHidden})),
       mainPad:mob?'0 14px 40px':'28px 32px 56px',headMargin:mob?'0 -14px 16px':'-28px -32px 24px',headPad:mob?'12px 14px':'14px 32px',titleSize:mob?'17px':'22px',
       brandSub:{member:'บริการสมาชิก',staff:'ระบบเจ้าหน้าที่',org:'บัญชีองค์กร'}[role]||'',
       footerText:{member:'สมาชิกเลขที่ '+m.no,staff:'สิทธิ์: ทะเบียน · ผู้ตรวจ การศึกษาต่อเนื่อง',org:'ผู้จัดอบรมที่ได้รับการรับรอง'}[role]||'',
