@@ -81,12 +81,12 @@
     getPromptPayConfig: function () { return { promptPayId: '0994000123456' }; },
     submitPaymentSlip: function (d, p) { [d.applications, d.examApps].forEach(function (l) { l.forEach(function (a) { if (a.application_id === p.application_id) a.status = 'รอตรวจสอบการชำระเงิน'; }); }); return { ok: true }; },
     listExamRounds: function (d, p) { var t = String(p.exam_type || ''); var iv = /สัมภาษณ์|interview/i.test(t); return d.examRounds.filter(function (r) { return !t || (iv ? r.exam_type === 'สัมภาษณ์' : r.exam_type === 'ข้อเขียน'); }); },
-    getExamApplicationEligibility: function () { return { eligible: true, reason: '', subjects: ['วิชาที่ 1 · ความรู้ทั่วไปทางสังคมสงเคราะห์', 'วิชาที่ 2 · การปฏิบัติงานสังคมสงเคราะห์'], fee_per_subject: 500 }; },
+    getExamApplicationEligibility: function (d) { return { eligible: true, reason: '', member: { position: 'นักสังคมสงเคราะห์', agency: 'โรงพยาบาลชุมชน', phone: '081-234-5678' }, examHistoryOptions: {}, examHistoryDateRequired: [], subjects: ['วิชาที่ 1 · ความรู้ทั่วไปทางสังคมสงเคราะห์', 'วิชาที่ 2 · การปฏิบัติงานสังคมสงเคราะห์'], fee_per_subject: 500 }; },
     myExamApplications: function (d) { return d.examApps; },
     submitExamApplication: function (d, p) { var a = { application_id: id('EX'), applicant_type: p.exam_type || 'ข้อเขียน', exam_type: p.exam_type || 'ข้อเขียน', submitted_at: new Date().toISOString(), status: 'รอชำระเงิน', fee_amount: 1000, round: d.examRounds[0], ref_data_json: '{}', documents_json: '[]' }; d.examApps.unshift(a); return a; },
     updateExamApplication: function () { return { ok: true }; },
     getExamCertificate: function () { return { url: '#' }; },
-    publicExamResult: function () { return { found: true, name: 'สค.ร. สมหญิง รักงาน', results: [{ subject: 'วิชาที่ 1', score: 72, pass: true }, { subject: 'วิชาที่ 2', score: 68, pass: true }] }; },
+    publicExamResult: function () { return { subjects: ['วิชาที่ 1', 'วิชาที่ 2'], results: [{ name: 'สค.ร. สมหญิง รักงาน', round_label: 'ข้อเขียน รอบ 2/2569', exam_date: iso('2026-10-18'), seat_no: 'A-014', scores: { 'วิชาที่ 1': 72, 'วิชาที่ 2': 68 }, subject_results: { 'วิชาที่ 1': 'ผ่าน', 'วิชาที่ 2': 'ผ่าน' }, result: 'ผ่าน' }] }; },
     listMyBeneficiaries: function (d) { return d.beneficiaries; },
     addBeneficiary: function (d, p) { var b = Object.assign({ beneficiary_id: id('B') }, p); delete b.action; delete b.token; d.beneficiaries.push(b); return b; },
     updateBeneficiary: function (d, p) { d.beneficiaries.forEach(function (b) { if (b.beneficiary_id === p.beneficiary_id) Object.assign(b, p); }); return { ok: true }; },
@@ -99,21 +99,265 @@
     getPdpaPolicy: function () { return POLICY; },
     getMyPdpaStatus: function (d) { return { accepted: d.pdpa.accepted, policy_version: d.pdpa.policy_version, last_status: d.pdpa.last_status }; },
     listMyPdpaHistory: function (d) { return { consents: d.pdpa.consents, requests: d.pdpa.requests }; },
+    listPdpaConsents: function (d, p) { var rows = [{ username: 'somying.demo', member_id: '2871', status: 'ให้ความยินยอม', policy_version: '2.0', last_at: iso('2026-01-12') }, { username: 'suda.demo', member_id: '4412', status: 'ให้ความยินยอม', policy_version: '2.0', last_at: iso('2026-02-03') }, { username: 'wimonrat.demo', member_id: 'กศ.2565-007', status: 'เพิกถอนความยินยอม', policy_version: '1.0', last_at: iso('2025-11-20') }]; if (p && p.status && p.status !== 'ทั้งหมด') rows = rows.filter(function (r) { return r.status === p.status; }); return { policy_version: '2.0', total: 3, consented: 2, rows: rows }; },
+    listPdpaRequests: function (d, p) { var reqs = [{ request_id: 'PD-2569-003', created_at: iso('2026-05-02'), username: 'somying.demo', request_type: 'ขอสำเนาข้อมูล', detail: 'ขอสำเนาข้อมูลส่วนบุคคล', status: 'ดำเนินการแล้ว', response_note: 'ส่งสำเนาทางอีเมลแล้ว' }, { request_id: 'PD-2569-004', created_at: iso('2026-11-28'), username: 'suda.demo', request_type: 'ขอแก้ไขข้อมูล', detail: 'ขอแก้ไขเบอร์โทรศัพท์', status: 'รอดำเนินการ' }]; if (p && p.status && p.status !== 'ทั้งหมด') reqs = reqs.filter(function (r) { return r.status === p.status; }); return reqs; },
+    handlePdpaRequest: function () { return { ok: true }; },
+    encryptExistingSensitiveData: function () { return { rows_encrypted: 0 }; },
+    getEncryptionStatus: function (d) { return { status: { Members: { encrypted: 1204, plaintext: 0 }, MembersOrg: { encrypted: 38, plaintext: 0 }, Applications: { encrypted: 412, plaintext: 0 }, AuditLog: { encrypted: 2310, plaintext: 0 } } }; },
     acceptPdpaConsent: function (d) { d.pdpa.accepted = true; d.pdpa.last_status = 'ให้ความยินยอม'; d.pdpa.consents.unshift({ action: 'ให้ความยินยอม', version: '2.0', at: new Date().toISOString() }); return { ok: true }; },
     withdrawPdpaConsent: function (d) { d.pdpa.accepted = false; d.pdpa.last_status = 'เพิกถอนความยินยอม'; d.pdpa.consents.unshift({ action: 'เพิกถอนความยินยอม', version: '2.0', at: new Date().toISOString() }); return { ok: true }; },
     submitPdpaRequest: function (d, p) { var r = { request_id: id('PD'), request_type: p.request_type, detail: p.detail, status: 'รอดำเนินการ', created_at: new Date().toISOString() }; d.pdpa.requests.unshift(r); return r; },
     exportMyPersonalData: function (d) { return { json: JSON.stringify(d.profile, null, 2) }; },
     changeMyPassword: function () { return { ok: true }; },
     uploadDocument: function (d, p) { return { url: '#demo-file', name: p.fileName || 'demo.pdf' }; },
-    getMyCard: function (d) { return { isOrg: false, isHonorary: false, profile: d.profile, card: { issued_at: iso('2023-01-01'), qr_token: 'demo' }, signatory: { name: 'นายกสภาวิชาชีพสังคมสงเคราะห์', position: 'นายกสภาวิชาชีพสังคมสงเคราะห์' }, renewalApplications: [], payments: d.receipts }; },
+    getMyCard: function (d) { var mt=(function(){try{return localStorage.getItem('swc_demo_mtype')||'';}catch(e){return '';}})(); var isOrg=mt==='วิสามัญ'; var org={org_name_th:'มูลนิธิพัฒนาเด็กและครอบครัว',org_name_en:'Child and Family Development Foundation',reg_no:'3458',approved_date:'2026-01-08',end_date:'2027-12-31'}; return { isOrg: isOrg, isHonorary: false, profile: isOrg?org:d.profile, card: { issued_at: iso('2023-01-01'), qr_token: 'demo' }, signatory: { name: 'นายกสภาวิชาชีพสังคมสงเคราะห์', position: 'นายกสภาวิชาชีพสังคมสงเคราะห์' }, renewalApplications: [], payments: d.receipts }; },
     generateOrgCertificatePdf: function () { return { url: '#' }; }
   };
   window.SWC_DEMO_API = function (action, payload) {
-    var d = db(), fn = H[action];
+    var d = db(), fn = H[action] || ADM_(action);
     if (!fn) throw new Error('โหมดตัวอย่าง: ยังไม่รองรับคำสั่ง ' + action);
     var out = fn(d, payload || {}); save(d);
     return JSON.parse(JSON.stringify(out === undefined ? { ok: true } : out));
   };
+  var ADM_SEED = function () {
+    return {
+      payments: [
+        { payment_id: 'PM-2569-0901', ref_type: 'ต่ออายุสมาชิก', ref_id: 'MRN-2569-0042', amount: 1000, channel: 'พร้อมเพย์ (QR PromptPay)', gateway_ref: 'GW-88121', receipt_no: 'RC-2569-000901', status: 'ชำระแล้ว', paid_at: iso('2026-11-02'), receipt_url: '#' },
+        { payment_id: 'PM-2569-0902', ref_type: 'สมัครสอบข้อเขียน', ref_id: 'EX-2569-0310', amount: 1000, channel: 'Mobile Banking', gateway_ref: 'GW-88140', receipt_no: 'RC-2569-000902', status: 'ชำระแล้ว', paid_at: iso('2026-11-10'), receipt_url: '#' },
+        { payment_id: 'PM-2569-0903', ref_type: 'ต่ออายุสมาชิก', ref_id: 'MRN-2569-0077', amount: 1000, channel: 'โอนเงินผ่านธนาคาร', gateway_ref: '', receipt_no: '', status: 'รอตรวจสอบ', paid_at: null, receipt_url: '' }
+      ],
+      renewals: [{ payment_id: 'PM-2569-0903', ref_id: 'MRN-2569-0077', member_id: '2901', amount: 1000, slip_url: '#slip' }],
+      refunds: [{ refund_id: 'RF-2569-0004', payment_id: 'PM-2569-0902', reason: 'ชำระเงินซ้ำซ้อน', refund_amount: 1000, requested_at: iso('2026-11-20'), status: 'รอตรวจสอบ' }],
+      audit: [{ created_at: iso('2026-12-01'), ref_type: 'สมาชิก', ref_id: '2871', action: 'แก้ไขข้อมูล', actor_user_id: 'wanna.demo', old_value_json: '{"phone":"089-111-2222"}', new_value_json: '{"phone":"081-234-5678"}' }],
+      recon: [
+        { payment_id: 'PM-2569-0901', amount: 1000, channel: 'พร้อมเพย์ (QR PromptPay)', gateway_ref: 'GW-88121', reconciled: true },
+        { payment_id: 'PM-2569-0902', amount: 1000, channel: 'Mobile Banking', gateway_ref: 'GW-88140', reconciled: false }
+      ],
+      reconLog: [{ recon_date: '2026-12-01', source: 'CSV (ผู้ให้บริการ)', matched_count: 12, unmatched_count: 1, performed_by: 'wanna.demo', performed_at: iso('2026-12-02') }],
+      notifs: [{ sent_at: iso('2026-12-01'), type: 'expiring', email_to: 'somying.demo@example.com', subject: 'แจ้งเตือนใกล้หมดอายุสมาชิกภาพ', status: 'ส่งแล้ว' }],
+      sanctions: [{ sanction_id: 'SN-001', action_type: 'พักใช้', member_name: 'นายตัวอย่าง ใจดี', license_no: 'LC2568-0102', ethics_case_no: 'จธ.12/2569', ethics_meeting_no: '8/2569', decision_date: iso('2026-09-20'), effective_date: iso('2026-10-01'), suspend_until: iso('2027-03-31'), status: 'มีผลบังคับใช้', evidence_count: 1, reason: 'ฝ่าฝืนข้อบังคับจรรยาบรรณ', remarks: '', created_by: 'wanna.demo', created_at: iso('2026-09-25'), evidence: [{ name: 'มติ.pdf', url: '#', doc_type: 'มติ/หนังสือคณะกรรมการจรรยาบรรณ', uploaded_by: 'wanna.demo', uploaded_at: iso('2026-09-25') }], lift_evidence: [] }],
+      honorary: [{ honorary_id: 'H-001', honorary_no: 'HN-001', prefix_th: 'ศ.ดร.', first_name_th: 'ระพีพรรณ', last_name_th: 'คำหอม', first_name_en: 'Rapeepan', last_name_en: 'Khamhom', qualification_type: 'ผู้ทรงคุณวุฒิ', expertise: 'สังคมสงเคราะห์ศาสตร์', position: 'อาจารย์', organization: 'มหาวิทยาลัยตัวอย่าง', phone: '', email: '', appointed_date: iso('2024-01-01'), term_end: '', status: 'ดำรงสถานะ', note: '', photo_url: '', account_username: '', account_status: '' }],
+      officers: [
+        { officer_id: 'O-1', position_type: 'นายก', position_label: 'นายกสภาฯ', name_th: 'ผศ.โสภา อ่อนโอภาส', name_en: '', signature_url: '', term_start: iso('2025-01-01'), term_end: '', note: 'ชุดปัจจุบัน' },
+        { officer_id: 'O-2', position_type: 'เลขาธิการ', position_label: 'เลขาธิการฯ', name_th: 'นางณัฐวดี ณ มโนรม', name_en: '', signature_url: '', term_start: iso('2025-01-01'), term_end: '', note: '' }
+      ]
+    };
+  };
+  function AD_(d) { return d.adm || (d.adm = ADM_SEED()); }
+  var ADMH = {
+    listPayments: function (d) { return AD_(d).payments; },
+    listMembershipRenewalPayments: function (d) { return AD_(d).renewals; },
+    verifyMembershipRenewalPayment: function (d, p) {
+      var A = AD_(d);
+      A.renewals = A.renewals.filter(function (r) { return r.payment_id !== p.payment_id; });
+      A.payments.forEach(function (x) { if (x.payment_id === p.payment_id) { x.status = p.decision === 'approve' ? 'ชำระแล้ว' : 'ปฏิเสธ'; if (p.decision === 'approve') { x.paid_at = new Date().toISOString(); x.receipt_no = 'RC-2569-' + String(Math.floor(Math.random() * 9000) + 1000); } } });
+      return { ok: true };
+    },
+    generateReceipt: function () { return { receipt_url: '#' }; },
+    submitRefundRequest: function (d, p) {
+      var A = AD_(d), pay = A.payments.filter(function (x) { return x.payment_id === p.payment_id; })[0] || {};
+      var r = { refund_id: 'RF-2569-' + String(Math.floor(Math.random() * 9000) + 1000), payment_id: p.payment_id, reason: p.reason, refund_amount: pay.amount || 0, requested_at: new Date().toISOString(), status: 'รอตรวจสอบ' };
+      A.refunds.unshift(r); return { refund_id: r.refund_id };
+    },
+    listRefunds: function (d, p) { var R = AD_(d).refunds; return p && p.status ? R.filter(function (r) { return r.status === p.status; }) : R; },
+    reviewRefund: function (d, p) {
+      AD_(d).refunds.forEach(function (r) { if (r.refund_id === p.refund_id) { r.status = p.decision === 'approve' ? 'อนุมัติ' : 'ปฏิเสธ'; if (p.refund_amount) r.refund_amount = Number(p.refund_amount); r.note = p.note || p.reason || ''; } });
+      return { ok: true };
+    },
+    markRefundCompleted: function (d, p) {
+      var A = AD_(d);
+      A.refunds.forEach(function (r) { if (r.refund_id === p.refund_id) { r.status = 'คืนเงินแล้ว'; A.payments.forEach(function (x) { if (x.payment_id === r.payment_id) x.status = 'คืนเงินแล้ว'; }); } });
+      return { ok: true };
+    },
+    listAuditLogRefTypes: function () { return ['สมาชิก', 'ใบอนุญาต', 'การชำระเงิน', 'คำขอ']; },
+    listAuditLog: function (d) { return AD_(d).audit; },
+    getReconciliationData: function (d) { return AD_(d).recon; },
+    markPaymentReconciled: function (d, p) { AD_(d).recon.forEach(function (r) { if (r.payment_id === p.payment_id) r.reconciled = !!p.reconciled; }); return { ok: true }; },
+    importGatewayStatementCsv: function (d, p) {
+      var A = AD_(d), matched = 0, refs = (p.rows || []).map(function (x) { return x.gateway_ref; });
+      A.recon.forEach(function (r) { if (refs.indexOf(r.gateway_ref) !== -1) { r.reconciled = true; matched++; } });
+      A.reconLog.unshift({ recon_date: p.date, source: 'CSV (ผู้ให้บริการ)', matched_count: matched, unmatched_count: (p.rows || []).length - matched, performed_by: 'wanna.demo', performed_at: new Date().toISOString() });
+      return { matched: matched, unmatchedFromGateway: [], unreconciledInSystem: A.recon.filter(function (r) { return !r.reconciled; }).length };
+    },
+    listReconciliationLog: function (d) { return AD_(d).reconLog; },
+    listNotifications: function (d) { return AD_(d).notifs; },
+    runExpiryCheckNow: function () { return { notifications_sent: 0 }; },
+    listLicenseSanctions: function (d) { return AD_(d).sanctions; },
+    getLicenseSanction: function (d, p) {
+      var s = AD_(d).sanctions.filter(function (x) { return x.sanction_id === p.sanction_id; })[0];
+      return { sanction: s, can_edit: true, history: [] };
+    },
+    listHonoraryMembers: function (d) { return { items: AD_(d).honorary, qualification_types: ['ผู้ทรงคุณวุฒิ', 'ผู้มีผลงานเชิงประจักษ์ด้านสังคมสงเคราะห์ศาสตร์'] }; },
+    addHonoraryMember: function (d, p) { var A = AD_(d), h = Object.assign({}, p, { honorary_id: 'H-' + (A.honorary.length + 1), honorary_no: 'HN-' + String(A.honorary.length + 1).padStart(3, '0'), status: p.status || 'ดำรงสถานะ' }); A.honorary.push(h); return h; },
+    updateHonoraryMember: function (d, p) { AD_(d).honorary.forEach(function (h) { if (h.honorary_id === p.honorary_id) Object.assign(h, p); }); return { ok: true }; },
+    deleteHonoraryMember: function (d, p) { var A = AD_(d); A.honorary = A.honorary.filter(function (h) { return h.honorary_id !== p.honorary_id; }); return { ok: true }; },
+    listCouncilOfficers: function (d) { return AD_(d).officers; },
+    addCouncilOfficer: function (d, p) { var A = AD_(d), o = Object.assign({}, p, { officer_id: 'O-' + (A.officers.length + 1), position_label: { 'นายก': 'นายกสภาฯ', 'เลขาธิการ': 'เลขาธิการฯ', 'เหรัญญิก': 'เหรัญญิกฯ' }[p.position_type] || p.position_type }); A.officers.push(o); return o; },
+    updateCouncilOfficer: function (d, p) { AD_(d).officers.forEach(function (o) { if (o.officer_id === p.officer_id) Object.assign(o, p); }); return { ok: true }; },
+    deleteCouncilOfficer: function (d, p) { var A = AD_(d); A.officers = A.officers.filter(function (o) { return o.officer_id !== p.officer_id; }); return { ok: true }; }
+  };
+  var IV_CRIT = [{ key: 'c1', label: 'ความรู้และความเข้าใจวิชาชีพ', max: 25 }, { key: 'c2', label: 'ทักษะการสื่อสารและการสัมภาษณ์', max: 25 }, { key: 'c3', label: 'จริยธรรมและทัศนคติ', max: 25 }, { key: 'c4', label: 'ความเหมาะสมกับการปฏิบัติงาน', max: 25 }];
+  function IV_(d) {
+    var A = AD_(d);
+    if (!A.iv) A.iv = { closed: false, time_text: '09.30 - 14.30 น.', pass_score: 60, applied_at: null,
+      groups: [{ group_id: 'G1', group_no: 1, inv1_name: 'ผศ.ดร.สมศรี เมตตาธรรม', inv2_name: 'นายกิตติ ใจดี', time_range: '09:30 - 11:00 น.', password: '1234' }],
+      cands: [
+        { application_id: 'EX-2569-0501', candidate_no: 'IV-001', name: 'นางสาวกนกพร มั่นคง', group_id: 'G1', time_slot: '09:30', absent: false, inv1: null, inv2: null, remarks: {}, app: '' },
+        { application_id: 'EX-2569-0502', candidate_no: 'IV-002', name: 'นายธนพล ศรีสุข', group_id: 'G1', time_slot: '10:00', absent: false, inv1: null, inv2: null, remarks: {}, app: '' },
+        { application_id: 'EX-2569-0503', candidate_no: 'IV-003', name: 'นางสาวปิยนุช ดีงาม', group_id: '', time_slot: '', absent: false, inv1: null, inv2: null, remarks: {}, app: '' }
+      ] };
+    return A.iv;
+  }
+  function IV_total(s) { if (!s) return null; var t = 0; IV_CRIT.forEach(function (c) { t += Number(s[c.key] || 0); }); return t; }
+  function IV_view(c, pass) {
+    var n1 = IV_total(c.inv1), n2 = IV_total(c.inv2);
+    var avg = (n1 !== null && n2 !== null && !c.absent) ? (n1 + n2) / 2 : null;
+    var status = c.absent ? 'ไม่เข้าสอบ' : (avg === null ? 'รอคะแนน' : (avg >= pass ? 'ผ่าน' : 'ไม่ผ่าน'));
+    return { application_id: c.application_id, candidate_no: c.candidate_no, name: c.name, time_slot: c.time_slot, absent: c.absent, app_status: c.app || '',
+      inv1: c.inv1 ? Object.assign({}, c.inv1, { total: n1 }) : null, inv2: c.inv2 ? Object.assign({}, c.inv2, { total: n2 }) : null,
+      s1: n1, s2: n2, average: avg, status: status, remarks: c.remarks || {} };
+  }
+  function IV_findCand(iv, id) { return iv.cands.filter(function (c) { return c.application_id === id; })[0]; }
+  Object.assign(ADMH, {
+    getInterviewSession: function (d, p) {
+      var iv = IV_(d);
+      var round = (d.examRounds || []).filter(function (r) { return r.round_id === p.round_id; })[0] || { round_id: p.round_id, round_label: 'สอบสัมภาษณ์', exam_date: null };
+      var views = iv.cands.map(function (c) { return IV_view(c, iv.pass_score); });
+      var groups = iv.groups.map(function (g) {
+        return { group_id: g.group_id, group_no: g.group_no, inv1_name: g.inv1_name, inv2_name: g.inv2_name, time_range: g.time_range, has_password: !!g.password,
+          candidates: views.filter(function (v, i) { return iv.cands[i].group_id === g.group_id; }) };
+      });
+      var unassigned = iv.cands.filter(function (c) { return !c.group_id; }).map(function (c) { return { application_id: c.application_id, candidate_no: c.candidate_no, name: c.name, app_status: c.app || 'รอผลสอบ' }; });
+      return { round: round, session: { scoring_closed: iv.closed, time_text: iv.time_text, pass_score: iv.pass_score, results_applied_at: iv.applied_at },
+        stats: { total: iv.cands.length, assigned: iv.cands.length - unassigned.length, unassigned: unassigned.length,
+          scored_both: views.filter(function (v) { return v.inv1 && v.inv2; }).length, passed: views.filter(function (v) { return v.status === 'ผ่าน'; }).length,
+          failed: views.filter(function (v) { return v.status === 'ไม่ผ่าน'; }).length, absent: views.filter(function (v) { return v.absent; }).length,
+          applied: iv.cands.filter(function (c) { return c.app; }).length },
+        criteria: IV_CRIT, groups: groups, unassigned: unassigned };
+    },
+    saveInterviewSession: function (d, p) { var iv = IV_(d); iv.time_text = p.time_text || ''; iv.pass_score = Number(p.pass_score) || 60; return { ok: true }; },
+    setInterviewScoringClosed: function (d, p) { IV_(d).closed = !!p.closed; return { ok: true }; },
+    saveInterviewGroup: function (d, p) {
+      var iv = IV_(d), g = p.group_id ? iv.groups.filter(function (x) { return x.group_id === p.group_id; })[0] : null;
+      if (!g) { g = { group_id: 'G' + (iv.groups.length + 1), group_no: iv.groups.length + 1, password: '' }; iv.groups.push(g); }
+      g.inv1_name = p.inv1_name || ''; g.inv2_name = p.inv2_name || ''; g.time_range = p.time_range || '';
+      if (p.clear_password) g.password = ''; else if (p.password) g.password = p.password;
+      return { ok: true };
+    },
+    deleteInterviewGroup: function (d, p) {
+      var iv = IV_(d), g = iv.groups.filter(function (x) { return x.group_id === p.group_id; })[0];
+      if (!g) throw new Error('ไม่พบกลุ่มสอบ');
+      var members = iv.cands.filter(function (c) { return c.group_id === g.group_id; });
+      var scored = members.some(function (c) { return c.inv1 || c.inv2; });
+      if (scored && !p.force) throw new Error('ยืนยันการลบ: กลุ่มนี้มีคะแนนกรรมการแล้ว');
+      members.forEach(function (c) { c.group_id = ''; c.time_slot = ''; });
+      iv.groups = iv.groups.filter(function (x) { return x !== g; });
+      return { ok: true };
+    },
+    assignInterviewCandidates: function (d, p) {
+      var iv = IV_(d), items = p.items || [];
+      var risky = items.filter(function (it) { var c = IV_findCand(iv, it.application_id); return c && c.group_id !== it.group_id && (c.inv1 || c.inv2); });
+      if (risky.length && !p.force) throw new Error('ยืนยันเพื่อล้างคะแนน: ผู้เข้าสอบ ' + risky.length + ' คนมีคะแนนแล้ว ถ้าย้ายกลุ่มคะแนนจะถูกล้าง');
+      items.forEach(function (it) { var c = IV_findCand(iv, it.application_id); if (!c) return;
+        if (c.group_id !== it.group_id) { c.inv1 = null; c.inv2 = null; }
+        c.group_id = it.group_id; c.time_slot = it.time_slot || ''; });
+      return { ok: true };
+    },
+    autoAssignInterviewCandidates: function (d, p) {
+      var iv = IV_(d);
+      if (p.reset) iv.cands.forEach(function (c) { if (!c.inv1 && !c.inv2) { c.group_id = ''; c.time_slot = ''; } });
+      var pool = iv.cands.filter(function (c) { return !c.group_id; }).sort(function (a, b) { return String(a.candidate_no).localeCompare(String(b.candidate_no)); });
+      var gs = iv.groups; if (!gs.length || !pool.length) return { assigned: 0 };
+      var per = Math.ceil(pool.length / gs.length), mins = Number(p.minutes) || 30;
+      var sp = String(p.start_time || '09:30').split(':'), start = Number(sp[0]) * 60 + Number(sp[1] || 0);
+      pool.forEach(function (c, i) {
+        var gi = Math.min(Math.floor(i / per), gs.length - 1), slot = i - gi * per, t = start + slot * mins;
+        c.group_id = gs[gi].group_id; c.time_slot = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+      });
+      return { assigned: pool.length };
+    },
+    adminSetInterviewAbsent: function (d, p) { var c = IV_findCand(IV_(d), p.application_id); if (c) c.absent = !!p.absent; return { ok: true }; },
+    adminSaveInterviewScore: function (d, p) {
+      var c = IV_findCand(IV_(d), p.application_id); if (!c) throw new Error('ไม่พบผู้เข้าสอบ');
+      var key = p.slot === 'inv1' ? 'inv1' : 'inv2';
+      if (!p.scores) { c[key] = null; }
+      else {
+        var s = { by_admin: true };
+        IV_CRIT.forEach(function (cr) { var v = Number(p.scores[cr.key]); if (isNaN(v) || v < 0 || v > cr.max) throw new Error('คะแนนต้องอยู่ระหว่าง 0-' + cr.max); s[cr.key] = v; });
+        c[key] = s;
+      }
+      c.remarks = c.remarks || {}; c.remarks[key] = p.remark || '';
+      return { ok: true };
+    },
+    applyInterviewResults: function (d, p) {
+      var iv = IV_(d), results = [], ok = 0, err = 0, now = new Date().toISOString();
+      iv.cands.forEach(function (c) {
+        var n1 = IV_total(c.inv1), n2 = IV_total(c.inv2);
+        var row = { candidate_no: c.candidate_no, name: c.name, s1: n1, s2: n2, average: null, result: '', ok: false, message: '' };
+        if (c.absent) row.message = 'ไม่เข้าสอบ';
+        else if (n1 === null || n2 === null) row.message = 'คะแนนยังไม่ครบ 2 ท่าน';
+        else if (c.app && !p.overwrite) row.message = 'บันทึกผลไปแล้ว (ต้องเลือกทับผลเดิม)';
+        else { row.average = (n1 + n2) / 2; row.result = row.average >= iv.pass_score ? 'ผ่าน' : 'ไม่ผ่าน'; row.ok = true; row.message = 'พร้อมบันทึก'; }
+        if (row.ok) ok++; else if (!c.absent) err++;
+        if (row.ok && !p.dry_run) { c.app = row.result === 'ผ่าน' ? 'สอบผ่าน' : 'สอบไม่ผ่าน'; }
+        results.push(row);
+      });
+      if (!p.dry_run && ok) iv.applied_at = now;
+      return { total: iv.cands.length, ok_count: ok, error_count: err, pass_score: iv.pass_score, results: results };
+    }
+  });
+  IV_CRIT = [
+    { key: 'c1', label: 'ความรู้และความเข้าใจวิชาชีพ', max: 20, hint: 'ความรู้ทฤษฎีและหลักการสังคมสงเคราะห์ การนำไปใช้' },
+    { key: 'c2', label: 'ทักษะการสื่อสารและการสัมภาษณ์', max: 20, hint: 'การตั้งคำถาม การฟัง และการสื่อสารที่ชัดเจน' },
+    { key: 'c3', label: 'การวิเคราะห์และการแก้ปัญหา', max: 20, hint: 'การวิเคราะห์สถานการณ์และการเสนอแนวทางแก้ไข' },
+    { key: 'c4', label: 'จริยธรรมและทัศนคติวิชาชีพ', max: 20, hint: 'การยึดมั่นในจรรยาบรรณและการเคารพสิทธิผู้รับบริการ' },
+    { key: 'c5', label: 'ความเหมาะสมกับการปฏิบัติงาน', max: 20, hint: 'ความพร้อมและความเหมาะสมต่อการปฏิบัติหน้าที่' }
+  ];
+  function IV_slotOf(iv) { var L = iv.login || { group_id: (iv.groups[0] || {}).group_id, slot: 'inv1' }; var g = iv.groups.filter(function (x) { return x.group_id === L.group_id; })[0] || iv.groups[0]; return { g: g, slot: L.slot }; }
+  Object.assign(ADMH, {
+    interviewerSessions: function (d) {
+      var iv = IV_(d), ex = (d.examRounds || []).filter(function (r) { return r.round_id === 'R-I-3-2569'; })[0] || {};
+      return [{ round_id: 'R-I-3-2569', round_label: '3/2569', exam_date: ex.exam_date || null,
+        groups: iv.groups.map(function (g) { return { group_id: g.group_id, group_no: g.group_no, inv1_name: g.inv1_name, inv2_name: g.inv2_name, has_password: !!g.password }; }) }];
+    },
+    interviewerLogin: function (d, p) {
+      var iv = IV_(d), g = iv.groups.filter(function (x) { return x.group_id === p.group_id; })[0];
+      if (!g) throw new Error('ไม่พบกลุ่มสอบ');
+      if (g.password && p.password !== g.password) throw new Error('รหัสผ่านไม่ถูกต้อง');
+      iv.login = { group_id: g.group_id, slot: p.slot === 'inv2' ? 'inv2' : 'inv1' };
+      return { token: 'iv-demo-token', ok: true };
+    },
+    interviewerGetData: function (d) {
+      var iv = IV_(d), L = IV_slotOf(iv), g = L.g, slot = L.slot, other = slot === 'inv1' ? 'inv2' : 'inv1';
+      var ex = (d.examRounds || []).filter(function (r) { return r.round_id === 'R-I-3-2569'; })[0] || {};
+      return { name: slot === 'inv1' ? g.inv1_name : g.inv2_name, group_no: g.group_no, round_label: '3/2569', exam_date: ex.exam_date || null,
+        time_text: iv.time_text, scoring_closed: iv.closed, slot: slot, partner_name: other === 'inv1' ? g.inv1_name : g.inv2_name,
+        pass_score: iv.pass_score, criteria: IV_CRIT,
+        candidates: iv.cands.filter(function (c) { return c.group_id === g.group_id; }).map(function (c) {
+          return { application_id: c.application_id, candidate_no: c.candidate_no, name: c.name, time_slot: c.time_slot, absent: !!c.absent,
+            my_score: c[slot] ? Object.assign({}, c[slot], { total: IV_total(c[slot]) }) : null, my_remark: (c.remarks || {})[slot] || '' };
+        }) };
+    },
+    interviewerSaveScore: function (d, p) {
+      var iv = IV_(d); if (iv.closed) throw new Error('ปิดรับคะแนนแล้ว');
+      var L = IV_slotOf(iv), c = IV_findCand(iv, p.application_id);
+      if (!c || c.group_id !== L.g.group_id) throw new Error('ไม่พบผู้เข้าสอบในกลุ่มของท่าน');
+      var s = {};
+      IV_CRIT.forEach(function (cr) { var v = Number(p.scores && p.scores[cr.key]); if (!Number.isInteger(v) || v < 0 || v > cr.max) throw new Error('คะแนนไม่ถูกต้อง: ' + cr.label); s[cr.key] = v; });
+      c[L.slot] = s; c.remarks = c.remarks || {}; c.remarks[L.slot] = p.remark || '';
+      return { ok: true };
+    },
+    interviewerSetAbsent: function (d, p) {
+      var iv = IV_(d); if (iv.closed) throw new Error('ปิดรับคะแนนแล้ว');
+      var c = IV_findCand(iv, p.application_id); if (!c) throw new Error('ไม่พบผู้เข้าสอบ');
+      c.absent = !!p.absent; return { ok: true };
+    }
+  });
+  function ADM_(a) {
+    if (ADMH[a]) return ADMH[a];
+    if (/^list/.test(a)) return function () { return []; };
+    return function () { return { ok: true }; };
+  }
   window.SWC_DEMO_RESET = function () { save(seed()); };
 })();
 
@@ -122,6 +366,7 @@
 if(!r) r=/^admin-/.test(page)?'admin_super':'member';
 if(!localStorage.getItem('swc_token')||localStorage.getItem('swc_role')!==r){localStorage.setItem('swc_token','demo-token');localStorage.setItem('swc_role',r);localStorage.setItem('swc_username',r==='member'?'somying.demo':'wanna.demo');localStorage.setItem('swc_acct','person');}
 try{sessionStorage.setItem('swc_pdpa_ok','1');}catch(e){}
+try{localStorage.setItem('swc_demo_mtype',q.get('mtype')||'สามัญ');}catch(e){}
 if(q.get('embed')==='1'||window.self!==window.top){var st=document.createElement('style');st.textContent='.main>header,main>header{display:none!important}.main,main{padding-top:24px!important}.sidebar,.mobile-nav-toggle,.sidebar-backdrop{display:none!important}.app-shell{display:block!important;grid-template-columns:1fr!important}.main{margin-left:0!important;max-width:none!important}.main>header{position:static!important}';document.head.appendChild(st);
 }
 }catch(e){}})();

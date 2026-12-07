@@ -197,7 +197,7 @@ input,select,textarea,button{font-family:inherit}
 
 <sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;min-height:100%">
-  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+  <sc-if value="{{ showSide }}" hint-placeholder-val="{{ true }}">
   <aside style="width:264px;flex:none;background:#15306a;color:#c9d5ec;position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto;display:flex;flex-direction:column;padding-bottom:14px">
     <div style="display:flex;align-items:center;gap:12px;padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px;color:#fff;font-weight:700;font-size:15px;line-height:1.35">
       <img src="assets/logo.png" alt="ตราสภาฯ" style="width:42px;height:42px;border-radius:50%;background:#fff;padding:2px">
@@ -222,6 +222,7 @@ input,select,textarea,button{font-family:inherit}
   <main style="flex:1;min-width:0;padding:{{ mainPad }}">
     <header style="position:sticky;top:0;z-index:20;margin:{{ headMargin }};padding:{{ headPad }};background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid #e1e6ed;display:flex;align-items:center;gap:12px">
       <sc-if value="{{ isMobile }}"><button onClick="{{ openDrawer }}" style="width:40px;height:40px;border:none;border-radius:12px;background:#15306a;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">menu</span></button></sc-if>
+      <sc-if value="{{ isDesktop }}"><button onClick="{{ toggleSide }}" title="ซ่อน/แสดงเมนู" style="width:40px;height:40px;border:1px solid #e1e6ed;border-radius:12px;background:#fff;color:#15306a;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">{{ sideIcon }}</span></button></sc-if>
       <h1 style="margin:0;font-size:{{ titleSize }};font-weight:700;flex:1;min-width:0;line-height:1.3">{{ title }}</h1>
       <div style="position:relative">
         <button onClick="{{ toggleBell }}" style="width:40px;height:40px;border-radius:50%;border:1px solid #e1e6ed;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;color:#15306a"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">notifications</span>
@@ -745,8 +746,11 @@ input,select,textarea,button{font-family:inherit}
       </div>
       <div style="padding:24px;background:#fff;border:1px solid #e1e6ed;border-radius:10px;margin-bottom:20px">
         <h2 style="font-size:17px;margin:0 0 8px">ต่ออายุสมาชิก</h2>
+        <sc-if value="{{ mr.notYet }}">
+          <p style="color:#5b6878;font-size:13px;margin:0">เหลืออีก {{ mr.daysLeft }} วันก่อนบัตรหมดอายุ — ต่ออายุสมาชิกได้ล่วงหน้าไม่เกิน 90 วัน เปิดให้ยื่นตั้งแต่ {{ mr.openDate }}</p>
+        </sc-if>
         <sc-if value="{{ mr.idle }}">
-          <p style="color:#5b6878;font-size:13px;margin:0 0 10px">เหลืออีก 28 วันก่อนบัตรหมดอายุ — กดต่ออายุแล้วชำระเงินได้ทันที</p>
+          <p style="color:#5b6878;font-size:13px;margin:0 0 10px">เหลืออีก {{ mr.daysLeft }} วันก่อนบัตรหมดอายุ — กดต่ออายุแล้วชำระเงินได้ทันที</p>
           <label style="display:block;color:#5b6878;font-size:13px;font-weight:500;margin-bottom:6px">เลือกระยะเวลาที่ต้องการต่ออายุ</label>
           <select value="{{ mr.dur }}" onChange="{{ mr.onDur }}" style="width:100%;padding:10px 12px;border:1px solid #cfd8e3;border-radius:10px;font-size:14px;background:#fff;margin-bottom:8px;max-width:420px"><sc-for list="{{ mr.opts }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
           <p style="color:#5b6878;font-size:13px;margin:4px 0 0">ค่าธรรมเนียม {{ mr.fee }} บาท</p>
@@ -967,7 +971,7 @@ input,select,textarea,button{font-family:inherit}
       </div><div style="flex:1 1 280px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px">
         <section style="background:#fff;border:1px solid #e1e6ed;border-radius:16px;box-shadow:0 1px 2px rgba(16,32,60,.06);padding:20px 22px"><h2 style="margin:0 0 10px;font-size:16px">การดำเนินการ</h2>
           <div style="display:grid;gap:12px">
-            <div style="background:#f6f8fb;border:1px solid #e1e6ed;border-radius:12px;padding:14px"><label style="display:block;font-size:13px;color:#5b6878;font-weight:500;margin-bottom:6px">Assign ให้ผู้ตรวจ (เลือกได้หลายคนในหน้า Assign งาน)</label><select value="{{ cd.rvSel }}" onChange="{{ cd.onRv }}" style="width:100%;padding:9px 12px;border:1px solid #cfd8e3;border-radius:10px;font-size:14px;background:#fff;margin-bottom:8px"><sc-for list="{{ rvOpts }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select><button onClick="{{ cd.doAssign }}" style="border:1px solid #cfd8e3;cursor:pointer;background:#fff;color:#15306a;padding:8px 14px;border-radius:9px;font-size:13.5px;font-weight:600">{{ cd.asgBtn }}</button></div>
+            <div style="background:#f6f8fb;border:1px solid #e1e6ed;border-radius:12px;padding:14px"><label style="display:block;font-size:13px;color:#5b6878;font-weight:500;margin-bottom:6px">Assign ให้ผู้ตรวจ 1 คนต่อรายการ</label><select value="{{ cd.rvSel }}" onChange="{{ cd.onRv }}" style="width:100%;padding:9px 12px;border:1px solid #cfd8e3;border-radius:10px;font-size:14px;background:#fff;margin-bottom:8px"><sc-for list="{{ rvOpts }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select><button onClick="{{ cd.doAssign }}" style="border:1px solid #cfd8e3;cursor:pointer;background:#fff;color:#15306a;padding:8px 14px;border-radius:9px;font-size:13.5px;font-weight:600">{{ cd.asgBtn }}</button></div>
             <sc-if value="{{ cd.open }}">
               <div style="background:#f6f8fb;border:1px solid #e1e6ed;border-radius:12px;padding:14px"><label style="display:block;font-size:13px;color:#5b6878;font-weight:500;margin-bottom:6px">ขอเอกสารเพิ่มเติม (สมาชิกต้องตอบภายใน 14 วัน)</label><textarea ref="{{ needRef }}" rows="3" placeholder="ระบุเอกสารที่ต้องการ" style="width:100%;padding:9px 12px;border:1px solid #cfd8e3;border-radius:10px;font-size:14px;background:#fff;resize:vertical;margin-bottom:8px"></textarea><button onClick="{{ cd.doNeed }}" style="border:1px solid #f3d9a4;cursor:pointer;background:#fff7e8;color:#875800;padding:8px 14px;border-radius:9px;font-size:13.5px;font-weight:600">ขอเอกสารเพิ่มเติม</button></div>
               <div style="background:#f6f8fb;border:1px solid #e1e6ed;border-radius:12px;padding:14px"><label style="display:block;font-size:13px;color:#5b6878;font-weight:500;margin-bottom:6px">ความเห็น (ไม่เปลี่ยนสถานะ)</label><textarea ref="{{ cmtRef }}" rows="3" style="width:100%;padding:9px 12px;border:1px solid #cfd8e3;border-radius:10px;font-size:14px;background:#fff;resize:vertical;margin-bottom:8px"></textarea><button onClick="{{ cd.doCmt }}" style="border:1px solid #cfd8e3;cursor:pointer;background:#fff;color:#15306a;padding:8px 14px;border-radius:9px;font-size:13.5px;font-weight:600">บันทึกความเห็น</button></div>
@@ -1957,7 +1961,7 @@ class Component extends DCLogic {
         hist:h.map(x=>({...x,bg:dup(x)?'#fff4e5':'#fff'})),hasDup:h.some(dup),dupN:h.filter(dup).length,histSum:`${h.length} รายการ · รวม ${h.reduce((t,x)=>t+x.pts,0)} หน่วย (ไม่รวมรายการนี้)`,
         chat:c.comments.map(chatMap),noChat:!c.comments.length,events:c.events.map(e=>({t:e[0],sub:'',at:e[1]})),asg:c.asg.map(x=>({t:x[0],sub:`(มอบหมายโดย ${x[1]})`,at:x[2]})),noAsg:!c.asg.length,
         rvSel:rv,onRv:e=>this.setState({rvSel:e.target.value}),asgBtn:c.rv?'เปลี่ยนผู้รับผิดชอบ':'Assign',
-        doAssign:()=>{upd(c.id,x=>({rv,status:x.status==='PENDING'?'REVIEW':x.status,asg:x.asg.concat([[rv,ME,nowT]]),events:x.events.concat([['Assign ให้ '+rv,nowT]])}));toast('Assign แล้ว · แจ้งผู้ตรวจและสมาชิกทางอีเมลแล้ว');},
+        doAssign:()=>{upd(c.id,x=>({rv,status:x.status==='PENDING'?'REVIEW':x.status,asg:[[rv,ME,nowT]],events:x.events.concat([['Assign ให้ '+rv,nowT]])}));toast('Assign แล้ว · แจ้งผู้ตรวจและสมาชิกทางอีเมลแล้ว');},
         open,closed:!open,reason:c.status==='APPROVED'?`อนุมัติ ${c.appr} หน่วย`:c.reason,cap:c.cap,apPts:ap,onPts:e=>this.setState({apPts:e.target.value}),
         doNeed:()=>{const t=val(this.needRef)||'กรุณาแนบเอกสารเพิ่มเติม';upd(c.id,x=>({status:'NEED_INFO',comments:x.comments.concat([['r',ME,nowT,t]]),events:x.events.concat([['ขอเอกสารเพิ่มเติม',nowT]])}));clr(this.needRef);sync(c.id,'NEED_INFO',t);toast('ขอเอกสารเพิ่มเติมแล้ว · ส่งอีเมลถึงสมาชิกแล้ว');},
         doCmt:()=>{const t=val(this.cmtRef);if(!t)return toast('กรุณาพิมพ์ความเห็น');upd(c.id,x=>({comments:x.comments.concat([['r',ME,nowT,t]])}));clr(this.cmtRef);toast('บันทึกความเห็นแล้ว');},
@@ -2001,7 +2005,7 @@ class Component extends DCLogic {
       onAll:()=>{const on=!(keys.length>0&&picked.length===keys.length);this.setState(st=>{const p={...(st.pick||{})};keys.forEach(k2=>p[k2]=on);return{pick:p};});},
       rv:arv,onRv:e=>this.setState({asgRv:e.target.value}),btnBg:picked.length?'#15306a':'#9aa7b8',
       doAssign:()=>{if(!picked.length)return toast('กรุณาเลือกรายการก่อน');
-        if(aT==='CLAIM') this.setState(st=>({cq:st.cq.map(x=>picked.includes(x.id)?{...x,rv:arv,status:'REVIEW',asg:x.asg.concat([[arv,ME,nowT]]),events:x.events.concat([['เริ่มการพิจารณา',nowT]])}:x)}));
+        if(aT==='CLAIM') this.setState(st=>({cq:st.cq.map(x=>picked.includes(x.id)?{...x,rv:arv,status:'REVIEW',asg:[[arv,ME,nowT]],events:x.events.concat([['เริ่มการพิจารณา',nowT]])}:x)}));
         if(aT==='ASSESS') waitA.filter(x=>picked.includes('S-'+x.id)).forEach(x=>setAs(x,{rv:arv}));
         if(aT==='COURSE') this.setState(st=>{const m2={...(st.crAsg||{})};waitK.filter(x=>picked.includes('K-'+x.id)).forEach(x=>m2[x.id]=arv);return{crAsg:m2};});
         this.setState(st=>{const p={...(st.pick||{})};picked.forEach(k2=>delete p[k2]);return{pick:p};});
@@ -2083,7 +2087,7 @@ class Component extends DCLogic {
     const c1=sumCat(approved,1),c2=sumCat(approved,2),p1=sumCat(pend,1),p2=sumCat(pend,2);
     const typesUsed=new Set(approved.map(c=>c.type)).size;
     const winOpen=lic0.days<=180;
-    const memExp=!!s.memExp;const memExpDate=memExp?'30 พ.ย. 2569':'31 ธ.ค. 2570',memIssued=memExp?'1 ธ.ค. 2564':'1 ม.ค. 2566';
+    const memExp=!!s.memExp;const memDaysLeft=memExp?28:120;const memRenewOpen=memDaysLeft<=90;const memExpDate=memExp?'30 พ.ย. 2569':'31 ธ.ค. 2570',memIssued=memExp?'1 ธ.ค. 2564':'1 ม.ค. 2566';
     const condRaw=[[!memExp,'สมาชิกภาพยังไม่หมดอายุ',memExp?`หมดอายุ ${memExpDate} · ต่ออายุก่อน`:`หมดอายุ ${memExpDate}`],[c1>=40,'หมวด 1 ครบ 40 หน่วย',`มี ${c1} หน่วย`],[c2>=10,'หมวด 2 ครบ 10 หน่วย',`มี ${c2} หน่วย`],[typesUsed>=2,'อย่างน้อย 2 ประเภทกิจกรรม',`ใช้ ${typesUsed} ประเภท`],[needs.length===0,'ไม่มีรายการค้างส่งเอกสาร',needs.length?`ค้าง ${needs.length} รายการ`:'ไม่มี'],[winOpen,'ใบอนุญาตเหลืออายุไม่เกิน 180 วัน',`เหลือ ${lic0.days} วัน`]];
     const allOk=condRaw.every(c=>c[0]);
     const conds=condRaw.map(c=>({label:c[1],detail:c[2],icon:c[0]?'check':'close',bg:c[0]?'#e3f3e9':'#fbe4e6',fg:c[0]?'#1b6a41':'#a3202f'}));
@@ -2117,7 +2121,7 @@ class Component extends DCLogic {
     const lp={collect:['collect','ready','submitted'].includes(eff),pay:eff==='pay',wait:eff==='paywait',done:eff==='done',btn:{collect:'ไปสะสมหน่วยคะแนน',ready:'ยื่น ศตน.2',submitted:'ดูสถานะ ศตน.2'}[eff],onClick:eff==='collect'?toCpd:toAssess,
       slipText:s.slip?'✓ สลิปโอนเงิน-1000.jpg':'ยังไม่ได้แนบสลิป',slipBd:s.slip?'#b9dfc7':'#cfd8e3',slipBg:s.slip?'#f4fbf6':'#fff',sendBg:s.slip?'#15306a':'#9aa7b8'};
     const licBar=eff==='done'?{t:'ใบอนุญาตฉบับใหม่ · มีผล 1 เม.ย. 2570',bg:'#15306a'}:winOpen?{t:`ใกล้หมดอายุ · เหลือ ${lic0.days} วัน`,bg:'#b7791f'}:{t:'ใบอนุญาตปกติ',bg:'#1b6a41'};
-    const mt=P.mtype||(hasCpd?'สามัญ':'สมทบ');const isAssoc=mt==='สมทบ';const isOrgM=mt==='วิสามัญ';const isHon=mt==='กิตติมศักดิ์';
+    const mt=P.mtype||(hasCpd?'สามัญ':'สมทบ');const isAssoc=mt==='สมทบ';const licValid=!!P.lic&&lic0.days>0;const showExamMenu=isAssoc||(mt==='สามัญ'&&!licValid);const isOrgM=mt==='วิสามัญ';const isHon=mt==='กิตติมศักดิ์';
     const m=isAssoc?{name:'นางสาวสุดา ใจงาม',type:'สมทบ',no:'4412',pills:[{t:'สมาชิกสมทบ',bg:'rgba(255,255,255,.16)',fg:'#fff'},{t:'สมาชิกภาพถึง 31 ธ.ค. 2570',bg:'rgba(255,255,255,.16)',fg:'#fff'}]}
       :{name:'สค.ร. สมหญิง รักงาน',type:'สามัญ',no:'2871',pills:[{t:'สมาชิกสามัญ',bg:'rgba(255,255,255,.16)',fg:'#fff'},{t:'ใบอนุญาต '+lic0.no,bg:'rgba(255,255,255,.16)',fg:'#fff'},{t:winOpen?'ใกล้หมดอายุ':'ใบอนุญาตปกติ',bg:winOpen?'#fdf1d6':'#e3f3e9',fg:winOpen?'#875800':'#1b6a41'}]};
     const _w='rgba(255,255,255,.16)';if(isOrgM)Object.assign(m,{name:'มูลนิธิพัฒนาเด็กและครอบครัว',type:'วิสามัญ',no:'วส.2563-00012',pills:[{t:'สมาชิกวิสามัญ (องค์กร)',bg:_w,fg:'#fff'},{t:'สมาชิกภาพถึง 31 ธ.ค. 2570',bg:_w,fg:'#fff'}]});if(isHon)Object.assign(m,{name:'ศ.ดร.วิมลรัตน์ ประเสริฐสุข',type:'กิตติมศักดิ์',no:'กศ.2565-007',pills:[{t:'สมาชิกกิตติมศักดิ์',bg:_w,fg:'#fff'},{t:'ดำรงสถานะ · ไม่มีกำหนดหมดอายุ',bg:'#e3f3e9',fg:'#1b6a41'}]});
@@ -2159,7 +2163,7 @@ class Component extends DCLogic {
     const crWait=s.courses.filter(c=>c.st==='WAIT').length;
     let navGroups=[];
     if(role==='member'){
-      navGroups=[{hasLabel:false,items:[NI('home','หน้าหลัก','mHome')]},{hasLabel:true,label:'บริการสมาชิก',items:[NI('badge',isOrgM?'ใบรับรองสมาชิกวิสามัญ':'บัตรสมาชิก',isOrgM?'x:ใบรับรองสมาชิกวิสามัญ':'mCard')].concat(hasCpd?[NI('workspace_premium','ใบอนุญาตของฉัน','mLicense',eff==='pay'?1:0)]:[]).concat([NI('person','ข้อมูลของฉัน','x:ข้อมูลของฉัน'),NI('how_to_reg','สมัครสมาชิก','x:สมัครสมาชิก'),NI('drive_file_rename_outline','ขอเปลี่ยนชื่อ-นามสกุล','x:ขอเปลี่ยนชื่อ-นามสกุล'),NI('swap_horiz','เปลี่ยนประเภทสมาชิก','x:เปลี่ยนประเภทสมาชิก'),NI('edit_note','สมัครสอบข้อเขียน/สัมภาษณ์','x:สมัครสอบข้อเขียน/สัมภาษณ์'),NI('volunteer_activism','สวัสดิการสมาชิก','x:สวัสดิการสมาชิก'),NI('receipt_long','ใบเสร็จของฉัน','x:ใบเสร็จของฉัน')])}];
+      navGroups=[{hasLabel:false,items:[NI('home','หน้าหลัก','mHome')]},{hasLabel:true,label:'บริการสมาชิก',items:[NI('badge',isOrgM?'ใบรับรองสมาชิกวิสามัญ':'บัตรสมาชิก',isOrgM?'x:ใบรับรองสมาชิกวิสามัญ':'mCard')].concat(hasCpd?[NI('workspace_premium','ใบอนุญาตของฉัน','mLicense',eff==='pay'?1:0)]:[]).concat([NI('person','ข้อมูลของฉัน','x:ข้อมูลของฉัน'),NI('how_to_reg','สมัครสมาชิก','x:สมัครสมาชิก'),NI('drive_file_rename_outline','ขอเปลี่ยนชื่อ-นามสกุล','x:ขอเปลี่ยนชื่อ-นามสกุล'),NI('swap_horiz','เปลี่ยนประเภทสมาชิก','x:เปลี่ยนประเภทสมาชิก'),...(showExamMenu?[NI('edit_note','สมัครสอบข้อเขียน/สัมภาษณ์','x:สมัครสอบข้อเขียน/สัมภาษณ์')]:[]),NI('volunteer_activism','สวัสดิการสมาชิก','x:สวัสดิการสมาชิก'),NI('receipt_long','ใบเสร็จของฉัน','x:ใบเสร็จของฉัน')])}];
       if(hasCpd) navGroups.push({hasLabel:true,label:'การศึกษาต่อเนื่อง',items:[NI('monitoring','แดชบอร์ด CPD','mCpd'),NI('add_task','เพิ่มกิจกรรม','mAdd'),NI('checklist','กิจกรรมของฉัน','mList',needs.length),NI('assignment_turned_in','ยื่นประเมิน ศตน.2','mAssess'),NI('menu_book','หลักสูตรที่สภาฯ รับรอง','mCourses'),NI('calendar_month','ปฏิทินการอบรม','mCal')]});
       else navGroups.push({hasLabel:true,label:'ข้อมูล',items:[NI('menu_book','หลักสูตรที่สภาฯ รับรอง','mCourses'),NI('calendar_month','ปฏิทินการอบรม','mCal')]});
       navGroups.push({hasLabel:true,label:'บัญชี',items:[NI('shield_person','ข้อมูลส่วนบุคคล (PDPA)','x:ข้อมูลส่วนบุคคล (PDPA)'),NI('lock','เปลี่ยนรหัสผ่าน','x:เปลี่ยนรหัสผ่าน')]});
@@ -2174,7 +2178,7 @@ class Component extends DCLogic {
     const isStub=pg.startsWith('x:');
     const title=isStub?pg.slice(2):(TITLES[pg]||'');
     const lf=isStub?LEGACY[pg.slice(2)]:null;
-    const legacy={has:!!lf,none:!lf,file:(lf||'')+'.html',src:'swc/'+(lf||'')+'.html?embed=1&demoRole='+(lf&&lf.indexOf('admin')===0?'admin_super':'member'),h:mob?'680px':'calc(100vh - 124px)',m:mob?'-16px -14px -40px':'-24px -32px -56px'};
+    const legacy={has:!!lf,none:!lf,file:(lf||'')+'.html',src:'swc/'+(lf||'')+'.html?embed=1&demoRole='+(lf&&lf.indexOf('admin')===0?'admin_super':'member')+'&mtype='+encodeURIComponent(s.role==='org'?((s.orgType||'member')==='member'?'วิสามัญ':'ไม่เป็นวิสามัญ'):mt),h:mob?'680px':'calc(100vh - 124px)',m:mob?'-16px -14px -40px':'-24px -32px -56px'};
     const v={[pg==='mCardRenew'?'mCard':pg]:true,stub:isStub};
     // notifications
     let notifs=[];
@@ -2216,7 +2220,7 @@ class Component extends DCLogic {
     const memHist=[];
     if(mrState!=='idle') memHist.push(HR('ต่ออายุสมาชิก','3 ธ.ค. 2569','เลขที่คำขอ MRN-2569-0517',mrState==='pay'?{t:'รอชำระเงิน',bg:'#fdf1d6',fg:'#875800'}:{t:'รอตรวจสอบ',bg:'#e5eefa',fg:'#15306a'}));
     memHist.push(HR('ต่ออายุสมาชิก',memExp?'25 พ.ย. 2564':'20 ธ.ค. 2565',memExp?'เลขที่คำขอ MRN-2564-0377':'เลขที่คำขอ MRN-2565-0042',{t:'ต่ออายุสำเร็จ',bg:'#e3f3e9',fg:'#1b6a41'},'','ดูใบเสร็จ',()=>{}));
-    const mr={idle:mrState==='idle'&&!isHon,pay:mrState==='pay',wait:mrState==='wait',dur,fee:fees[dur].toLocaleString(),opts:Object.keys(fees).map(k=>({v:k,l:`${k} ปี — ${fees[k].toLocaleString()} บาท`})),onDur:e=>this.setState({memDur:e.target.value}),
+    const mr={idle:mrState==='idle'&&!isHon&&memRenewOpen,notYet:mrState==='idle'&&!isHon&&!memRenewOpen,daysLeft:memDaysLeft,openDate:'2 ต.ค. 2570',pay:mrState==='pay',wait:mrState==='wait',dur,fee:fees[dur].toLocaleString(),opts:Object.keys(fees).map(k=>({v:k,l:`${k} ปี — ${fees[k].toLocaleString()} บาท`})),onDur:e=>this.setState({memDur:e.target.value}),
       submit:()=>{this.setState({memRenew:'pay'});this.flash('ยื่นต่ออายุสำเร็จ เลขที่คำขอ MRN-2569-0517 กรุณาแนบสลิป');},attach:()=>this.setState({memSlip:true}),slipText:s.memSlip?'สลิปโอนเงิน.jpg':'ยังไม่ได้เลือกไฟล์',slipColor:s.memSlip?'#1b6a41':'#5b6878',
       send:()=>{if(!s.memSlip){this.flash('กรุณาเลือกไฟล์สลิปก่อน');return;}this.setState({memRenew:'wait'});this.flash('แนบสลิปสำเร็จ กรุณารอเจ้าหน้าที่ตรวจสอบ');}};
     // ศตน.2 file
@@ -2259,7 +2263,7 @@ class Component extends DCLogic {
       footerText:{member:'สมาชิกเลขที่ '+m.no,staff:'สิทธิ์: ทะเบียน · ผู้ตรวจ CPD',org:'ผู้จัดอบรมที่ได้รับการรับรอง'}[role]||'',
       navGroups,drawerOpen:s.drawer&&mob,openDrawer:()=>this.setState({drawer:true}),closeDrawer:()=>this.setState({drawer:false}),
       title,v,legacy,stubIcon:'construction',
-      hasBell:notifs.length>0,bellCount:notifs.length,bellOpen:s.bell,toggleBell:()=>this.setState({bell:!s.bell}),notifs,noNotifs:!notifs.length,
+      hasBell:notifs.length>0,bellCount:notifs.length,bellOpen:s.bell,toggleBell:()=>this.setState({bell:!s.bell}),showSide:!mob&&!s.sideHidden,sideIcon:s.sideHidden?'left_panel_open':'left_panel_close',toggleSide:()=>this.setState({sideHidden:!s.sideHidden}),notifs,noNotifs:!notifs.length,
       userName:users[0],userRole:users[1],avatar:users[2],
       pubTabs:[['pSearch','ตรวจสอบสมาชิก'],['pCourses','หลักสูตรที่รับรอง'],['pCal','ปฏิทินการอบรม'],['pExam','ผลสอบข้อเขียน']].map(([k,l])=>({label:l,bg:pg===k?'#e5eefa':'transparent',fg:pg===k?'#15306a':'#3b4b63',onClick:()=>go(k)})),goLogin:()=>this.setRole('home'),
       m,card,hasCpd,homeCpd,cpd,tiles,todos,goCard:()=>go('mCard'),goRenewMem:()=>go('mCardRenew'),memIssued,memExpDate,memExpVal:memExp?'exp':'ok',onMemExp:e=>this.setState({memExp:e.target.value==='exp'}),goAdd:toAdd,goList:()=>go('mList'),goCpd:toCpd,goLicense:toLic,

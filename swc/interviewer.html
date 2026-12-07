@@ -86,6 +86,7 @@ function optionStyle(sel, type) {
 }
 
 async function ivCall(action, payload) {
+  if (API_BASE_URL.indexOf('YOUR_DEPLOYMENT_ID') >= 0) return window.SWC_DEMO_API(action, Object.assign({ token: S.token }, payload || {}));
   const res = await fetch(API_BASE_URL, {
     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(Object.assign({ action: action, token: S.token }, payload || {}))

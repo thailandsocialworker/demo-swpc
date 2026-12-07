@@ -81,7 +81,7 @@
     getPromptPayConfig: function () { return { promptPayId: '0994000123456' }; },
     submitPaymentSlip: function (d, p) { [d.applications, d.examApps].forEach(function (l) { l.forEach(function (a) { if (a.application_id === p.application_id) a.status = 'รอตรวจสอบการชำระเงิน'; }); }); return { ok: true }; },
     listExamRounds: function (d, p) { var t = String(p.exam_type || ''); var iv = /สัมภาษณ์|interview/i.test(t); return d.examRounds.filter(function (r) { return !t || (iv ? r.exam_type === 'สัมภาษณ์' : r.exam_type === 'ข้อเขียน'); }); },
-    getExamApplicationEligibility: function () { return { eligible: true, reason: '', subjects: ['วิชาที่ 1 · ความรู้ทั่วไปทางสังคมสงเคราะห์', 'วิชาที่ 2 · การปฏิบัติงานสังคมสงเคราะห์'], fee_per_subject: 500 }; },
+    getExamApplicationEligibility: function (d) { return { eligible: true, reason: '', member: { position: 'นักสังคมสงเคราะห์', agency: 'โรงพยาบาลชุมชน', phone: '081-234-5678' }, examHistoryOptions: {}, examHistoryDateRequired: [], subjects: ['วิชาที่ 1 · ความรู้ทั่วไปทางสังคมสงเคราะห์', 'วิชาที่ 2 · การปฏิบัติงานสังคมสงเคราะห์'], fee_per_subject: 500 }; },
     myExamApplications: function (d) { return d.examApps; },
     submitExamApplication: function (d, p) { var a = { application_id: id('EX'), applicant_type: p.exam_type || 'ข้อเขียน', exam_type: p.exam_type || 'ข้อเขียน', submitted_at: new Date().toISOString(), status: 'รอชำระเงิน', fee_amount: 1000, round: d.examRounds[0], ref_data_json: '{}', documents_json: '[]' }; d.examApps.unshift(a); return a; },
     updateExamApplication: function () { return { ok: true }; },
@@ -99,6 +99,11 @@
     getPdpaPolicy: function () { return POLICY; },
     getMyPdpaStatus: function (d) { return { accepted: d.pdpa.accepted, policy_version: d.pdpa.policy_version, last_status: d.pdpa.last_status }; },
     listMyPdpaHistory: function (d) { return { consents: d.pdpa.consents, requests: d.pdpa.requests }; },
+    listPdpaConsents: function (d, p) { var rows = [{ username: 'somying.demo', member_id: '2871', status: 'ให้ความยินยอม', policy_version: '2.0', last_at: iso('2026-01-12') }, { username: 'suda.demo', member_id: '4412', status: 'ให้ความยินยอม', policy_version: '2.0', last_at: iso('2026-02-03') }, { username: 'wimonrat.demo', member_id: 'กศ.2565-007', status: 'เพิกถอนความยินยอม', policy_version: '1.0', last_at: iso('2025-11-20') }]; if (p && p.status && p.status !== 'ทั้งหมด') rows = rows.filter(function (r) { return r.status === p.status; }); return { policy_version: '2.0', total: 3, consented: 2, rows: rows }; },
+    listPdpaRequests: function (d, p) { var reqs = [{ request_id: 'PD-2569-003', created_at: iso('2026-05-02'), username: 'somying.demo', request_type: 'ขอสำเนาข้อมูล', detail: 'ขอสำเนาข้อมูลส่วนบุคคล', status: 'ดำเนินการแล้ว', response_note: 'ส่งสำเนาทางอีเมลแล้ว' }, { request_id: 'PD-2569-004', created_at: iso('2026-11-28'), username: 'suda.demo', request_type: 'ขอแก้ไขข้อมูล', detail: 'ขอแก้ไขเบอร์โทรศัพท์', status: 'รอดำเนินการ' }]; if (p && p.status && p.status !== 'ทั้งหมด') reqs = reqs.filter(function (r) { return r.status === p.status; }); return reqs; },
+    handlePdpaRequest: function () { return { ok: true }; },
+    encryptExistingSensitiveData: function () { return { rows_encrypted: 0 }; },
+    getEncryptionStatus: function (d) { return { status: { Members: { encrypted: 1204, plaintext: 0 }, MembersOrg: { encrypted: 38, plaintext: 0 }, Applications: { encrypted: 412, plaintext: 0 }, AuditLog: { encrypted: 2310, plaintext: 0 } } }; },
     acceptPdpaConsent: function (d) { d.pdpa.accepted = true; d.pdpa.last_status = 'ให้ความยินยอม'; d.pdpa.consents.unshift({ action: 'ให้ความยินยอม', version: '2.0', at: new Date().toISOString() }); return { ok: true }; },
     withdrawPdpaConsent: function (d) { d.pdpa.accepted = false; d.pdpa.last_status = 'เพิกถอนความยินยอม'; d.pdpa.consents.unshift({ action: 'เพิกถอนความยินยอม', version: '2.0', at: new Date().toISOString() }); return { ok: true }; },
     submitPdpaRequest: function (d, p) { var r = { request_id: id('PD'), request_type: p.request_type, detail: p.detail, status: 'รอดำเนินการ', created_at: new Date().toISOString() }; d.pdpa.requests.unshift(r); return r; },
@@ -106,7 +111,13 @@
     changeMyPassword: function () { return { ok: true }; },
     uploadDocument: function (d, p) { return { url: '#demo-file', name: p.fileName || 'demo.pdf' }; },
     getMyCard: function (d) { return { isOrg: false, isHonorary: false, profile: d.profile, card: { issued_at: iso('2023-01-01'), qr_token: 'demo' }, signatory: { name: 'นายกสภาวิชาชีพสังคมสงเคราะห์', position: 'นายกสภาวิชาชีพสังคมสงเคราะห์' }, renewalApplications: [], payments: d.receipts }; },
-    generateOrgCertificatePdf: function () { return { url: '#' }; }
+    generateOrgCertificatePdf: function () { return { url: '#' }; },
+    getMyLicenseCard: function (d) { var p = d.profile; var hasLic = !!p.license_no; return { accessBlocked: false, reason: '', member: { member_type: p.member_type, prefix_th: p.prefix_th, first_name_th: p.first_name_th, last_name_th: p.last_name_th, prefix_en: p.prefix_en, first_name_en: p.first_name_en, last_name_en: p.last_name_en, national_id: p.national_id, photo_url: p.photo_url, use_professional_prefix: p.use_professional_prefix }, license: hasLic ? { license_no: p.license_no, issue_date: p.license_issue_date, expire_date: p.license_expire_date, status: p.license_status } : null, signatory: { name: 'นายกสภาวิชาชีพสังคมสงเคราะห์', position: 'นายกสภาวิชาชีพสังคมสงเคราะห์', signature_url: '' }, sanction: null, ceCat1: 44, ceMinCat1: 40, ceCat2: 12, ceMinCat2: 10, card: { qr_token: 'demo-' + p.license_no }, registrationApplications: [], renewalApplications: [], payments: d.receipts }; },
+    getRegistrationEligibility: function () { return { eligible: false, reason: 'มีใบอนุญาตอยู่แล้ว ใช้ส่วนต่ออายุแทน' }; },
+    getRenewalEligibility: function () { return { eligible: true, isAfterExpiry: false, daysUntilExpire: 118, ceQualified: true, ceCat1: 44, ceMinCat1: 40, ceCat2: 12, ceMinCat2: 10, examSubjects: ['วิชาที่ 1 · ความรู้ทั่วไปทางสังคมสงเคราะห์', 'วิชาที่ 2 · การปฏิบัติงานสังคมสงเคราะห์'], interviewDocLabel: 'ผลการสอบสัมภาษณ์', licenseRegistrationFee: 2000, examSubjectFee: 500 }; },
+    submitLicenseRenewal: function () { return { application_id: id('RLC'), status: 'รอตรวจสอบ' }; },
+    submitLicenseRegistration: function () { return { application_id: id('LIC'), status: 'รอตรวจสอบ' }; },
+    generateLicensePdf: function () { return { url: '#' }; }
   };
   window.SWC_DEMO_API = function (action, payload) {
     var d = db(), fn = H[action];
