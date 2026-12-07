@@ -60,7 +60,7 @@ input,select,textarea,button{font-family:inherit}
     <div style="display:flex;align-items:center;gap:14px"><img src="assets/logo.png" alt="ตราสภาฯ" style="width:50px;height:50px;border-radius:50%;background:#fff;padding:2px"><b style="font-size:20px;color:#fff">สภาวิชาชีพสังคมสงเคราะห์</b></div>
     <h1 style="margin:0;font-size:{{ home.hSize }};line-height:1.35;color:#fff;max-width:460px;text-wrap:pretty">{{ home.heading }}</h1>
     <div>
-      <div style="border-top:1px solid rgba(255,255,255,.18);padding-top:18px;font-size:14px">{{ home.links }}</div>
+
       <sc-if value="{{ home.isMember }}"><div style="border-top:1px solid rgba(255,255,255,.18);margin-top:18px;padding-top:18px;font-size:13.5px;line-height:1.9"><div style="font-size:15px;color:#fff">สมาชิกทั้งหมด <b>3,010</b></div>สามัญ 2,709 คน · สมทบ 298 คน · วิสามัญ 18 หน่วยงาน · กิตติมศักดิ์ 3 คน<br>ผู้ประกอบวิชาชีพสังคมสงเคราะห์รับอนุญาต (สค.ร. / LSW) <b style="color:#fff">2,650</b> คน · ข้อมูล ณ วันที่ 17 พฤศจิกายน 2569</div></sc-if>
     </div>
   </div>
@@ -69,7 +69,7 @@ input,select,textarea,button{font-family:inherit}
     <div style="flex:1;display:flex;align-items:center;justify-content:center;padding-top:24px">
     <div style="width:100%;max-width:380px">
       <div style="font-size:12.5px;font-weight:600;letter-spacing:.04em;color:{{ home.tagColor }};margin-bottom:18px">{{ home.tag }}</div>
-      <sc-if value="{{ home.isMember }}"><div style="display:flex;gap:4px;border-bottom:1px solid #e1e6ed;margin-bottom:22px"><sc-for list="{{ home.tabs }}" as="t"><button onClick="{{ t.onClick }}" style="border:none;background:none;cursor:pointer;padding:8px 6px;margin-right:14px;font-size:15px;margin-bottom:-1px;border-bottom:2px solid {{ t.bd }};color:{{ t.fg }};font-weight:{{ t.fw }}">{{ t.l }}</button></sc-for></div></sc-if>
+      <div style="display:inline-flex;gap:4px;background:#eef2f7;border-radius:12px;padding:4px;margin-bottom:20px"><button onClick="{{ home.toMember }}" style="border:none;cursor:pointer;border-radius:9px;padding:8px 14px;font-family:inherit;font-size:13.5px;font-weight:600;background:{{ home.swMBg }};color:{{ home.swMFg }}">สมาชิกและบุคคลทั่วไป</button><button onClick="{{ home.toStaff }}" style="border:none;cursor:pointer;border-radius:9px;padding:8px 14px;font-family:inherit;font-size:13.5px;font-weight:600;background:{{ home.swSBg }};color:{{ home.swSFg }}">เจ้าหน้าที่</button></div><sc-if value="{{ home.isMember }}"><div style="display:flex;gap:4px;border-bottom:1px solid #e1e6ed;margin-bottom:22px"><sc-for list="{{ home.tabs }}" as="t"><button onClick="{{ t.onClick }}" style="border:none;background:none;cursor:pointer;padding:8px 6px;margin-right:14px;font-size:15px;margin-bottom:-1px;border-bottom:2px solid {{ t.bd }};color:{{ t.fg }};font-weight:{{ t.fw }}">{{ t.l }}</button></sc-for></div></sc-if>
       <h2 style="margin:0;font-size:26px">{{ home.title }}</h2>
       <div style="color:#5b6878;font-size:14px;margin-top:4px">{{ home.sub }}</div>
       <sc-if value="{{ home.reg }}">
@@ -3082,15 +3082,16 @@ const RDEF='R-I-4-2569';const ivR=EX_ROUNDS_BASE.filter(r=>r.type==='สัม�
     const s=this.state,mode=s.loginMode||'member',tab=s.loginTab||'in',isM=mode==='member';
     const sw=m=>()=>this.setState({loginMode:m,loginTab:'in'});
     const pub=()=>this.setRole('public');
+    const goPub=pg=>()=>this.setState({role:'public',page:pg,drawer:false,bell:false,modal:null});
     const login=u=>{if(/org/i.test(u)){const t=/non/i.test(u)?'non':'member';this.setState({role:'org',orgType:t,page:t==='non'?'oDash':'oHome',drawer:false,bell:false,modal:null});}else this.setRole('member');};
-    return{minH:mob?'800px':'calc(100vh - 52px)',hSize:mob?'26px':'36px',isMember:isM,tag:isM?'พื้นที่สำหรับสมาชิกและบุคคลทั่วไป':'พื้นที่สำหรับเจ้าหน้าที่สภาวิชาชีพฯ เท่านั้น',tagColor:isM?'#1f7fb8':'#d42a3c',
+    return{toMember:sw('member'),swMBg:isM?'#15306a':'transparent',swMFg:isM?'#fff':'#15306a',swSBg:isM?'transparent':'#15306a',swSFg:isM?'#15306a':'#fff',goCourses:goPub('pCourses'),goCal:goPub('pCal'),minH:mob?'800px':'calc(100vh - 52px)',hSize:mob?'26px':'36px',isMember:isM,tag:isM?'พื้นที่สำหรับสมาชิกและบุคคลทั่วไป':'พื้นที่สำหรับเจ้าหน้าที่สภาวิชาชีพฯ เท่านั้น',tagColor:isM?'#1f7fb8':'#d42a3c',
       heading:isM?'แพลตฟอร์มบริการสมาชิกแบบเบ็ดเสร็จ สภาวิชาชีพสังคมสงเคราะห์':'ระบบสำหรับเจ้าหน้าที่',
-      links:isM?'ข้อมูลสมาชิก · สมัครสมาชิก · ทะเบียน · ใบอนุญาต · บัตรสมาชิก · การศึกษาต่อเนื่อง · สวัสดิการ · รายงาน':'จัดการข้อมูลสมาชิก · ตรวจสอบคำขอสมัคร · ทะเบียนใบอนุญาต · การศึกษาต่อเนื่อง · สวัสดิการ · การชำระเงิน · รายงาน',
+      links:isM?'ข้อมูลสมาชิก · สมัครสมาชิก · ทะเบียน · ใบอนุญาต · บัตรสมาชิก · การศึกษาต่อเนื่อง · หลักสูตรที่รับรอง · ปฏิทินการอบรม · สวัสดิการ · รายงาน':'จัดการข้อมูลสมาชิก · ตรวจสอบคำขอสมัคร · ทะเบียนใบอนุญาต · การศึกษาต่อเนื่อง · สวัสดิการ · การชำระเงิน · รายงาน',
       tabs:[['in','เข้าสู่ระบบ'],['reg','สมัครใช้งานบัญชี']].map(([k,l])=>({l,bd:tab===k?'#15306a':'transparent',fg:tab===k?'#15306a':'#5b6878',fw:tab===k?700:500,onClick:()=>this.setState({loginTab:k})})),
       signin:!isM||tab==='in',reg:isM&&tab==='reg',title:!isM?'เข้าสู่ระบบเจ้าหน้าที่':tab==='reg'?'สมัครใช้งานบัญชี':'เข้าสู่ระบบ',sub:!isM?'ใช้บัญชีที่ผู้ดูแลระบบออกให้เท่านั้น':tab==='reg'?'สำหรับบุคคลทั่วไปและองค์กรที่ต้องการสมัครสมาชิก สอบ หรือขอรับรองกิจกรรม':'สมาชิก บุคคลทั่วไป และบัญชีองค์กร ใช้ช่องเดียวกัน',userRef:this.userRef,
       user:isM?'somying.demo':'wanna.demo',btn:tab==='reg'&&isM?'สมัครใช้งานบัญชี':'เข้าสู่ระบบ',
       go:()=>{if(isM&&tab==='reg'){this.flash('สร้างบัญชีแล้ว · ยืนยันอีเมลเพื่อเริ่มใช้งาน');this.setState({loginTab:'in'});return;}if(!isM)return this.setRole('staff');login((this.userRef.current&&this.userRef.current.value)||'');},demos:[['สมาชิก','somying.demo'],['องค์กร (สมาชิกวิสามัญ)','demo_org1'],['องค์กร (ไม่เป็นสมาชิก)','demo_org_non']].map(([l,u])=>({l,onClick:()=>{if(this.userRef.current)this.userRef.current.value=u;login(u);}})),toStaff:sw('staff'),
-      top:(isM?[{t:'ตรวจสอบสมาชิก',icon:'person_search',onClick:pub},{t:'ผลสอบข้อเขียน',icon:'fact_check',onClick:()=>this.setState({role:'public',page:'pExam',bell:false})},{t:'เจ้าหน้าที่',icon:'admin_panel_settings',onClick:sw('staff'),hot:1}]:[{t:'ตรวจสอบสมาชิก',icon:'person_search',onClick:pub},{t:'สมาชิก',icon:'login',onClick:sw('member'),hot:1}]).map(x=>({...x,bd:x.hot?'1.5px solid #d42a3c':'1px solid transparent',bg:x.hot?'#fff5f6':'transparent',fg:x.hot?'#a3202f':'#15306a'})),
+      top:(isM?[{t:'ตรวจสอบสมาชิก',icon:'person_search',onClick:pub},{t:'ผลสอบข้อเขียน',icon:'fact_check',onClick:()=>this.setState({role:'public',page:'pExam',bell:false})},{t:'หลักสูตรที่รับรอง',icon:'menu_book',onClick:goPub('pCourses')},{t:'ปฏิทินการอบรม',icon:'calendar_month',onClick:goPub('pCal')}]:[{t:'ตรวจสอบสมาชิก',icon:'person_search',onClick:pub},{t:'สมาชิก',icon:'login',onClick:sw('member'),hot:1}]).map(x=>({...x,bd:x.hot?'1.5px solid #d42a3c':'1px solid transparent',bg:x.hot?'#fff5f6':'transparent',fg:x.hot?'#a3202f':'#15306a'})),
       foot:isM?[{t:'ต้องการตรวจสอบสถานะสมาชิก/ใบอนุญาต?',a:'ค้นหาที่นี่',t2:' (ไม่ต้องเข้าสู่ระบบ)',onClick:pub},{t:'ดูคะแนนสอบข้อเขียน?',a:'ค้นหาผลสอบ',t2:' (ไม่ต้องเข้าสู่ระบบ)',onClick:()=>this.setState({role:'public',page:'pExam',bell:false})}]:[{t:'เป็นสมาชิกสภาวิชาชีพฯ?',a:'เข้าสู่ระบบที่นี่',t2:'',onClick:sw('member')}]};
   }
   orgVals({s,go}){
