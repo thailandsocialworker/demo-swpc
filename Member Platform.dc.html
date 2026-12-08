@@ -61,7 +61,7 @@ input,select,textarea,button{font-family:inherit}
     <h1 style="margin:0;font-size:{{ home.hSize }};line-height:1.35;color:#fff;max-width:460px;text-wrap:pretty">{{ home.heading }}</h1>
     <div>
 
-      <sc-if value="{{ home.isMember }}"><div style="border-top:1px solid rgba(255,255,255,.18);margin-top:18px;padding-top:18px;font-size:13.5px;line-height:1.9"><div style="font-size:15px;color:#fff">สมาชิกทั้งหมด <b>3,010</b></div>สามัญ 2,709 คน · สมทบ 298 คน · วิสามัญ 18 หน่วยงาน · กิตติมศักดิ์ 3 คน<br>ผู้ประกอบวิชาชีพสังคมสงเคราะห์รับอนุญาต (สค.ร. / LSW) <b style="color:#fff">2,650</b> คน · ข้อมูล ณ วันที่ 17 พฤศจิกายน 2569</div></sc-if>
+      <sc-if value="{{ home.isMember }}"><div style="border-top:1px solid rgba(255,255,255,.18);margin-top:18px;padding-top:18px;font-size:13.5px;line-height:1.9"><div style="font-size:15px;color:#fff">สมาชิกทั้งหมด <b>3,010</b></div>สามัญ 2,709 คน · สมทบ 298 คน · วิสามัญ 18 หน่วยงาน · กิตติมศักดิ์ 3 คน<br>ผู้ประกอบวิชาชีพสังคมสงเคราะห์รับอนุญาต (สค.ร. / LSW) <b style="color:#fff">2,650</b> คน · ข้อมูล ณ วันที่ {{ home.asOf }}</div></sc-if>
     </div>
   </div>
   <div style="flex:1 1 400px;background:#fff;display:flex;flex-direction:column;padding:16px 24px 40px">
@@ -3082,9 +3082,10 @@ const RDEF='R-I-4-2569';const ivR=EX_ROUNDS_BASE.filter(r=>r.type==='สัม�
     const s=this.state,mode=s.loginMode||'member',tab=s.loginTab||'in',isM=mode==='member';
     const sw=m=>()=>this.setState({loginMode:m,loginTab:'in'});
     const pub=()=>this.setRole('public');
+    const asOf=new Date().toLocaleDateString('th-TH-u-ca-buddhist',{day:'numeric',month:'long',year:'numeric'});
     const goPub=pg=>()=>this.setState({role:'public',page:pg,drawer:false,bell:false,modal:null});
     const login=u=>{if(/org/i.test(u)){const t=/non/i.test(u)?'non':'member';this.setState({role:'org',orgType:t,page:t==='non'?'oDash':'oHome',drawer:false,bell:false,modal:null});}else this.setRole('member');};
-    return{toMember:sw('member'),swMBg:isM?'#15306a':'transparent',swMFg:isM?'#fff':'#15306a',swSBg:isM?'transparent':'#15306a',swSFg:isM?'#15306a':'#fff',goCourses:goPub('pCourses'),goCal:goPub('pCal'),minH:mob?'800px':'calc(100vh - 52px)',hSize:mob?'26px':'36px',isMember:isM,tag:isM?'พื้นที่สำหรับสมาชิกและบุคคลทั่วไป':'พื้นที่สำหรับเจ้าหน้าที่สภาวิชาชีพฯ เท่านั้น',tagColor:isM?'#1f7fb8':'#d42a3c',
+    return{asOf,toMember:sw('member'),swMBg:isM?'#15306a':'transparent',swMFg:isM?'#fff':'#15306a',swSBg:isM?'transparent':'#15306a',swSFg:isM?'#15306a':'#fff',goCourses:goPub('pCourses'),goCal:goPub('pCal'),minH:mob?'800px':'calc(100vh - 52px)',hSize:mob?'26px':'36px',isMember:isM,tag:isM?'พื้นที่สำหรับสมาชิกและบุคคลทั่วไป':'พื้นที่สำหรับเจ้าหน้าที่สภาวิชาชีพฯ เท่านั้น',tagColor:isM?'#1f7fb8':'#d42a3c',
       heading:isM?'แพลตฟอร์มบริการสมาชิกแบบเบ็ดเสร็จ สภาวิชาชีพสังคมสงเคราะห์':'ระบบสำหรับเจ้าหน้าที่',
       links:isM?'ข้อมูลสมาชิก · สมัครสมาชิก · ทะเบียน · ใบอนุญาต · บัตรสมาชิก · การศึกษาต่อเนื่อง · หลักสูตรที่รับรอง · ปฏิทินการอบรม · สวัสดิการ · รายงาน':'จัดการข้อมูลสมาชิก · ตรวจสอบคำขอสมัคร · ทะเบียนใบอนุญาต · การศึกษาต่อเนื่อง · สวัสดิการ · การชำระเงิน · รายงาน',
       tabs:[['in','เข้าสู่ระบบ'],['reg','สมัครใช้งานบัญชี']].map(([k,l])=>({l,bd:tab===k?'#15306a':'transparent',fg:tab===k?'#15306a':'#5b6878',fw:tab===k?700:500,onClick:()=>this.setState({loginTab:k})})),
